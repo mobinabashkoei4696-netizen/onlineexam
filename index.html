@@ -6,124 +6,116 @@
 <title>آزمون هوشمند پایه ششم</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  body { font-family: Tahoma, sans-serif; background: #eef2f7; color: #222; }
-  .screen { display: none; min-height: 100vh; padding: 20px; }
+  body { font-family: Tahoma, "Segoe UI", sans-serif; background: #eef2f7; color: #222; line-height: 1.8; }
+  .screen { display: none; min-height: 100vh; padding: 16px; }
   .screen.active { display: flex; flex-direction: column; align-items: center; }
-  .card { background: #fff; border-radius: 16px; padding: 28px; max-width: 860px; width: 100%; box-shadow: 0 8px 30px rgba(0,0,0,.08); margin-top: 20px; }
-  h1 { color: #1a3a6b; text-align: center; margin-bottom: 16px; }
+  .card { background: #fff; border-radius: 16px; padding: 24px; max-width: 860px; width: 100%; box-shadow: 0 8px 30px rgba(0,0,0,.08); margin-top: 16px; }
+  h1 { color: #1a3a6b; text-align: center; margin-bottom: 16px; font-size: 22px; }
   input[type="text"] { width: 100%; padding: 12px; border-radius: 10px; border: 1px solid #ccc; font-family: inherit; font-size: 15px; margin-bottom: 14px; }
-  .btn { background: #1a3a6b; color: #fff; border: none; padding: 12px 22px; border-radius: 10px; cursor: pointer; font-family: inherit; font-size: 15px; }
+  .btn { background: #1a3a6b; color: #fff; border: none; padding: 12px 20px; border-radius: 10px; cursor: pointer; font-family: inherit; font-size: 15px; transition: .2s; }
   .btn:hover { background: #14305a; }
   .btn.secondary { background: #e5e9f0; color: #222; }
   .btn.danger { background: #c0392b; }
-  .header { width: 100%; max-width: 860px; display: flex; justify-content: space-between; align-items: center; background: #fff; padding: 12px 20px; border-radius: 12px; margin-bottom: 16px; }
-  .timer { font-weight: bold; color: #1a3a6b; font-size: 18px; }
-  .question-box { background: #fff; border-radius: 12px; padding: 24px; margin-bottom: 16px; }
+  .header { width: 100%; max-width: 860px; display: flex; justify-content: space-between; align-items: center; background: #fff; padding: 12px 18px; border-radius: 12px; margin-bottom: 14px; box-shadow: 0 4px 14px rgba(0,0,0,.06); }
+  .timer { font-weight: bold; color: #1a3a6b; font-size: 18px; background: #f0f4fa; padding: 6px 14px; border-radius: 10px; }
+  .timer.low { color: #c0392b; background: #fdecea; }
+  .question-box { background: #fff; border-radius: 12px; padding: 22px; margin-bottom: 14px; width: 100%; max-width: 860px; box-shadow: 0 4px 14px rgba(0,0,0,.06); }
   .q-image { max-width: 100%; border-radius: 10px; margin: 12px 0; display: block; }
   .options { display: flex; flex-direction: column; gap: 10px; margin-top: 14px; }
-  .option { display: flex; align-items: center; gap: 10px; padding: 12px 16px; border: 2px solid #e5e9f0; border-radius: 10px; cursor: pointer; }
+  .option { display: flex; align-items: center; gap: 10px; padding: 12px 16px; border: 2px solid #e5e9f0; border-radius: 10px; cursor: pointer; transition: .2s; font-size: 15px; }
+  .option:hover { border-color: #1a3a6b; background: #eef3fb; }
   .option.selected { border-color: #1a3a6b; background: #dde7f7; }
-  .footer { width: 100%; max-width: 860px; display: flex; gap: 10px; margin-bottom: 20px; }
-  .footer .btn { flex: 1; }
+  .option .num { width: 28px; height: 28px; border-radius: 50%; background: #fff; border: 2px solid #ccc; display: flex; align-items: center; justify-content: center; font-size: 13px; flex-shrink: 0; }
+  .option.selected .num { background: #1a3a6b; color: #fff; border-color: #1a3a6b; }
+  .footer { width: 100%; max-width: 860px; display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; }
+  .footer .btn { flex: 1; min-width: 100px; }
+  .badge { display: inline-block; padding: 4px 12px; border-radius: 20px; background: #1a3a6b; color: #fff; font-size: 12px; margin-bottom: 10px; }
+  .result-row { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid #eee; font-size: 15px; }
+  .score-big { font-size: 38px; color: #1a3a6b; text-align: center; font-weight: bold; margin: 10px 0; }
   table { width: 100%; border-collapse: collapse; margin-top: 12px; }
-  th, td { border: 1px solid #ddd; padding: 8px; text-align: center; font-size: 14px; }
+  th, td { border: 1px solid #ddd; padding: 8px; text-align: center; font-size: 13px; }
   th { background: #f0f4fa; color: #1a3a6b; }
-  .answer-key { margin-top: 20px; }
-  .badge { display: inline-block; padding: 4px 10px; border-radius: 20px; background: #1a3a6b; color: #fff; font-size: 12px; }
+  .answer-key { margin-top: 20px; max-height: 500px; overflow-y: auto; }
+  .key-cell { display: inline-block; width: 22px; height: 22px; line-height: 22px; border-radius: 6px; background: #1a3a6b; color: #fff; text-align: center; font-size: 13px; }
+  @media (max-width: 600px) {
+    .card { padding: 18px 14px; }
+    .question-box { padding: 16px 14px; }
+    h1 { font-size: 19px; }
+    .option { font-size: 14px; padding: 10px 12px; }
+  }
 </style>
 </head>
 <body>
 
-<!-- صفحه شروع -->
 <div id="start-screen" class="screen active">
   <div class="card">
     <h1>آزمون هوشمند پایه ششم</h1>
     <p style="text-align:center; margin-bottom:16px;">برای شروع، نام و نام خانوادگی خود را وارد کنید:</p>
     <input type="text" id="student-name" placeholder="نام و نام خانوادگی...">
-    <button class="btn" onclick="startExam()" style="width:100%">ورود به آزمون</button>
+    <button class="btn" onclick="startExam()" style="width:100%;padding:14px">ورود به آزمون</button>
   </div>
 </div>
 
-<!-- صفحه آزمون -->
 <div id="exam-screen" class="screen">
   <div class="header">
-    <span id="student-display"></span>
+    <span id="student-display" style="font-size:13px"></span>
     <span class="timer" id="timer-display">۷۵:۰۰</span>
   </div>
   <div class="question-box">
     <div class="badge" id="section-badge"></div>
-    <h2 id="question-text" style="margin-top:10px"></h2>
+    <div id="question-number" style="color:#666;font-size:13px;margin-bottom:8px"></div>
+    <h2 id="question-text" style="font-size:16px"></h2>
     <img id="question-image" class="q-image" style="display:none">
     <div class="options" id="options-container"></div>
   </div>
   <div class="footer">
-    <button class="btn secondary" id="prev-btn" onclick="prevQuestion()">قبلی</button>
-    <button class="btn secondary" id="next-btn" onclick="nextQuestion()">بعدی</button>
+    <button class="btn secondary" onclick="prevQuestion()">قبلی</button>
+    <button class="btn secondary" onclick="nextQuestion()">بعدی</button>
     <button class="btn danger" onclick="finishExam()">پایان آزمون</button>
   </div>
 </div>
 
-<!-- صفحه کارنامه -->
 <div id="result-screen" class="screen">
   <div class="card">
     <h1>کارنامه هوشمند آزمون</h1>
     <div id="result-summary"></div>
-    <h2 style="margin-top:20px; font-size:18px; color:#1a3a6b;">پاسخنامه کلیدی (عین تصویر)</h2>
+    <h2 style="margin-top:20px;font-size:17px;color:#1a3a6b;">پاسخنامه کلیدی</h2>
     <div class="answer-key" id="answer-key"></div>
-    <div style="display:flex; gap:10px; margin-top:20px;">
-      <button class="btn" onclick="downloadWord()">دانلود Word</button>
-      <button class="btn secondary" onclick="restart()">آزمون مجدد</button>
+    <div style="display:flex;gap:10px;margin-top:20px;flex-wrap:wrap;">
+      <button class="btn" onclick="downloadWord()" style="flex:1">دانلود Word</button>
+      <button class="btn secondary" onclick="restart()" style="flex:1">آزمون مجدد</button>
     </div>
   </div>
 </div>
 
 <script>
-// ========== داده‌ها ==========
-// ساختار سؤال: { id, section, text, image, options:[...], answer: 1..4 }
-// چون ۱۰۰ سؤال را کامل وارد نکرده‌ایم، آرایه را با داده‌های نمونه/متنی پر می‌کنیم.
-// برای سؤالات تصویری، مقدار image را با آدرس عکس (مثلاً images/q4.png) جایگزین کن.
-const QUESTIONS = [];
-
-// اگر خواستی همه ۱۰۰ سؤال را با متن و تصویر پر کنی، اینجا push کن.
-// نمونه ۵ سؤال اول را با جواب‌های تصویر پاسخنامه می‌گذاریم:
-const sampleData = [
-  { id:1, section:"استعداد تحلیلی، هوش و خلاقیت", text:"گزینه‌ی متفاوت را مشخص کنید: ۱) مغلوب و چیره  ۲) گروهی و انفرادی  ۳) خطا و صواب  ۴) تیره و تار", image:"", options:["۱","۲","۳","۴"], answer:4 },
-  { id:2, section:"استعداد تحلیلی، هوش و خلاقیت", text:"گزینه‌ی متفاوت را مشخص کنید: ۱) شمش  ۲) موم  ۳) درد  ۴) سرب", image:"", options:["۱","۲","۳","۴"], answer:4 },
-  // ... بقیه را مشابه اضافه کن
-];
-// کلیدهای پاسخ (از روی تصویر پاسخنامه)
+// پاسخنامه کلیدی (از روی عکس پاسخنامه)
 const ANSWER_KEY = [
-  // 1..10
   4,4,1,3,4,3,1,3,3,1,
-  // 11..20
   2,3,1,1,2,3,4,1,4,3,
-  // 21..30
   4,3,4,4,1,2,3,1,2,4,
-  // 31..40
   4,2,3,4,2,3,2,4,1,4,
-  // 41..50
   3,2,1,1,4,3,4,2,2,4,
-  // 51..60
   1,2,4,1,2,3,4,4,2,3,
-  // 61..70
   1,3,2,4,1,3,1,2,3,1,
-  // 71..80
   4,3,4,2,1,3,4,2,2,4,
-  // 81..90
   1,2,3,4,1,3,2,4,1,2,
-  // 91..100
   4,2,4,1,3,3,4,2,3,3
 ];
 
-// ========== وضعیت ==========
+// ▼▼▼ این بخش را با آرایه‌ی کامل سؤالات جایگزین کن (بخش ۲ و ۳) ▼▼▼
+const QUESTIONS = [
+  // نمونه:
+  // { id:1, section:"استعداد تحلیلی، هوش و خلاقیت", text:"...", image:"images/q1.png", options:["...","...","...","..."], answer:4 }
+];
+
 let currentIndex = 0;
-let answers = {}; // id -> 1..4
+let answers = {};
 let timerInterval = null;
-let timeLeft = 75 * 60; // ثانیه (دفترچه اول ۷۵ دقیقه)
+let timeLeft = 75 * 60;
 let studentName = "";
 let inSecondSection = false;
 
-// ========== شروع ==========
 function startExam() {
   const nameInput = document.getElementById('student-name').value.trim();
   if (!nameInput) { alert('لطفاً نام خود را وارد کنید.'); return; }
@@ -151,11 +143,10 @@ function startTimer() {
     updateTimer();
     if (timeLeft <= 0) {
       if (!inSecondSection) {
-        // سوئیچ به بخش دوم
         inSecondSection = true;
-        timeLeft = 25 * 60; // ۲۵ دقیقه
-        currentIndex = 50; // فرض: سؤالات ۵۱ تا ۱۰۰
-        alert('زمان دفترچه اول تمام شد! اکنون دفترچه دوم (۲۵ دقیقه) آغاز می‌شود.');
+        timeLeft = 25 * 60;
+        currentIndex = 50;
+        alert('زمان دفترچه اول (۷۵ دقیقه) تمام شد! اکنون دفترچه دوم (۲۵ دقیقه) آغاز می‌شود.');
         renderQuestion();
       } else {
         clearInterval(timerInterval);
@@ -169,13 +160,14 @@ function updateTimer() {
   const m = Math.floor(timeLeft / 60), s = timeLeft % 60;
   document.getElementById('timer-display').textContent =
     `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+  document.getElementById('timer-display').classList.toggle('low', timeLeft <= 300);
 }
 
 function renderQuestion() {
-  const q = QUESTIONS[currentIndex] || sampleData[currentIndex];
+  const q = QUESTIONS[currentIndex];
+  document.getElementById('question-number').textContent = `سؤال ${currentIndex + 1} از ${QUESTIONS.length || 100}`;
   if (!q) {
-    // اگر سؤال‌ها هنوز کامل نیستند، پیام بده
-    document.getElementById('question-text').textContent = 'سؤال ' + (currentIndex+1) + ' — داده‌های این سؤال هنوز وارد نشده است.';
+    document.getElementById('question-text').textContent = 'سؤال ' + (currentIndex+1) + ' — هنوز وارد نشده است.';
     document.getElementById('question-image').style.display = 'none';
     document.getElementById('options-container').innerHTML = '';
     return;
@@ -183,7 +175,9 @@ function renderQuestion() {
   document.getElementById('section-badge').textContent = q.section || '';
   document.getElementById('question-text').textContent = q.text || '';
   const imgEl = document.getElementById('question-image');
-  if (q.image) { imgEl.src = q.image; imgEl.style.display = 'block'; } else { imgEl.style.display = 'none'; }
+  if (q.image) { imgEl.src = q.image; imgEl.style.display = 'block'; }
+  else { imgEl.style.display = 'none'; }
+
   const optContainer = document.getElementById('options-container');
   optContainer.innerHTML = '';
   (q.options || []).forEach((opt, i) => {
@@ -195,15 +189,10 @@ function renderQuestion() {
   });
 }
 
-function selectOption(id, opt) {
-  answers[id] = opt;
-  renderQuestion();
-}
-
+function selectOption(id, opt) { answers[id] = opt; renderQuestion(); }
 function prevQuestion() { if (currentIndex > 0) { currentIndex--; renderQuestion(); } }
-function nextQuestion() { if (currentIndex < 99) { currentIndex++; renderQuestion(); } }
+function nextQuestion() { if (currentIndex < (QUESTIONS.length || 100) - 1) { currentIndex++; renderQuestion(); } }
 
-// ========== پایان آزمون ==========
 function finishExam() {
   clearInterval(timerInterval);
   showScreen('result-screen');
@@ -212,10 +201,8 @@ function finishExam() {
 
 function computeAndShowResult() {
   let correct=0, wrong=0, empty=0;
-  // نمره منفی: هر ۳ غلط = ۱ صحیح منفی
   for (let i=0; i<100; i++) {
-    const id = i+1;
-    const user = answers[id];
+    const user = answers[i+1];
     if (user === undefined) { empty++; continue; }
     if (user === ANSWER_KEY[i]) correct++;
     else wrong++;
@@ -223,32 +210,27 @@ function computeAndShowResult() {
   const penalizedWrong = wrong / 3;
   const rawScore = correct - penalizedWrong;
   const percent = (correct / 100) * 100;
-  // تراز تخمینی: بر اساس درصد و پراکندگی فرضی
-  const mean = 50; // میانگین فرضی
-  const sd = 15;   // انحراف معیار فرضی
-  const z = (percent - mean) / sd;
-  const taraz = 5000 + z * 1000; // تراز با میانگین ۵۰۰۰ و انحراف ۱۰۰۰
+  const z = (percent - 50) / 15;
+  const taraz = 5000 + z * 1000;
 
   document.getElementById('result-summary').innerHTML = `
     <p><strong>نام دانش‌آموز:</strong> ${studentName}</p>
-    <p><strong>پاسخ صحیح:</strong> ${correct}</p>
-    <p><strong>پاسخ غلط:</strong> ${wrong}</p>
-    <p><strong>بی‌پاسخ:</strong> ${empty}</p>
-    <p><strong>درصد خام:</strong> ${percent.toFixed(2)}٪</p>
-    <p><strong>نمره خام با نمره منفی:</strong> ${rawScore.toFixed(2)}</p>
-    <p><strong>تراز تخمینی:</strong> ${taraz.toFixed(0)} (میانگین ۵۰۰۰)</p>
+    <div class="score-big">${percent.toFixed(1)}٪</div>
+    <div class="result-row"><span>پاسخ صحیح</span><strong>${correct}</strong></div>
+    <div class="result-row"><span>پاسخ غلط</span><strong>${wrong}</strong></div>
+    <div class="result-row"><span>بی‌پاسخ</span><strong>${empty}</strong></div>
+    <div class="result-row"><span>نمره خام با نمره منفی</span><strong>${rawScore.toFixed(2)}</strong></div>
+    <div class="result-row"><span>تراز تخمینی (میانگین ۵۰۰۰)</span><strong>${taraz.toFixed(0)}</strong></div>
   `;
 
-  // پاسخنامه کلیدی عین تصویر
   const keyContainer = document.getElementById('answer-key');
-  keyContainer.innerHTML = '';
   let html = '<table><tr><th>سؤال</th><th>پاسخ</th><th>سؤال</th><th>پاسخ</th><th>سؤال</th><th>پاسخ</th></tr>';
   for (let i=0; i<100; i+=3) {
     html += '<tr>';
     for (let j=0; j<3; j++) {
       const idx = i+j;
       if (idx < 100) {
-        html += `<td>${idx+1}</td><td>${ANSWER_KEY[idx]}</td>`;
+        html += `<td>${idx+1}</td><td><span class="key-cell">${ANSWER_KEY[idx]}</span></td>`;
       } else { html += '<td></td><td></td>'; }
     }
     html += '</tr>';
@@ -257,12 +239,11 @@ function computeAndShowResult() {
   keyContainer.innerHTML = html;
 }
 
-// ========== دانلود Word ==========
 function downloadWord() {
   const content = `
     <html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'>
-    <head><meta charset='utf-8'></head>
-    <body dir='rtl'>
+    <head><meta charset='utf-8'><title>کارنامه</title></head>
+    <body dir='rtl' style="font-family:Tahoma">
       <h2>کارنامه آزمون ${studentName}</h2>
       ${document.getElementById('result-summary').innerHTML}
       <h3>پاسخنامه کلیدی</h3>
@@ -281,10 +262,6 @@ function restart() {
   document.getElementById('student-name').value = '';
   showScreen('start-screen');
 }
-
-// ========== اجرا ==========
-// ساخت QUESTIONS با داده‌های نمونه برای نمایش
-QUESTIONS.push(...sampleData);
 </script>
 </body>
 </html>
