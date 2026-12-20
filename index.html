@@ -1,108 +1,3 @@
-<!DOCTYPE html>
-<html lang="fa" dir="rtl">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>آزمون هوشمند پایه ششم</title>
-<style>
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  body { font-family: Tahoma, "Segoe UI", sans-serif; background: #eef2f7; color: #222; line-height: 1.8; }
-  .screen { display: none; min-height: 100vh; padding: 16px; }
-  .screen.active { display: flex; flex-direction: column; align-items: center; }
-  .card { background: #fff; border-radius: 16px; padding: 24px; max-width: 860px; width: 100%; box-shadow: 0 8px 30px rgba(0,0,0,.08); margin-top: 16px; }
-  h1 { color: #1a3a6b; text-align: center; margin-bottom: 16px; font-size: 22px; }
-  h2 { color: #1a3a6b; margin: 18px 0 10px; font-size: 18px; }
-  input[type="text"] { width: 100%; padding: 12px; border-radius: 10px; border: 1px solid #ccc; font-family: inherit; font-size: 15px; margin-bottom: 14px; }
-  .btn { background: #1a3a6b; color: #fff; border: none; padding: 12px 20px; border-radius: 10px; cursor: pointer; font-family: inherit; font-size: 15px; transition: .2s; }
-  .btn:hover { background: #14305a; }
-  .btn.secondary { background: #e5e9f0; color: #222; }
-  .btn.danger { background: #c0392b; }
-  .header { width: 100%; max-width: 860px; display: flex; justify-content: space-between; align-items: center; background: #fff; padding: 12px 18px; border-radius: 12px; margin-bottom: 14px; box-shadow: 0 4px 14px rgba(0,0,0,.06); }
-  .timer { font-weight: bold; color: #1a3a6b; font-size: 18px; background: #f0f4fa; padding: 6px 14px; border-radius: 10px; }
-  .timer.low { color: #c0392b; background: #fdecea; }
-  .question-box { background: #fff; border-radius: 12px; padding: 22px; margin-bottom: 14px; width: 100%; max-width: 860px; box-shadow: 0 4px 14px rgba(0,0,0,.06); }
-  .options { display: flex; flex-direction: column; gap: 10px; margin-top: 14px; }
-  .option { display: flex; align-items: center; gap: 10px; padding: 12px 16px; border: 2px solid #e5e9f0; border-radius: 10px; cursor: pointer; transition: .2s; font-size: 15px; }
-  .option:hover { border-color: #1a3a6b; background: #eef3fb; }
-  .option.selected { border-color: #1a3a6b; background: #dde7f7; }
-  .option .num { width: 28px; height: 28px; border-radius: 50%; background: #fff; border: 2px solid #ccc; display: flex; align-items: center; justify-content: center; font-size: 13px; flex-shrink: 0; }
-  .option.selected .num { background: #1a3a6b; color: #fff; border-color: #1a3a6b; }
-  .footer { width: 100%; max-width: 860px; display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; }
-  .footer .btn { flex: 1; min-width: 100px; }
-  .badge { display: inline-block; padding: 4px 12px; border-radius: 20px; background: #1a3a6b; color: #fff; font-size: 12px; margin-bottom: 10px; }
-  .result-row { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid #eee; font-size: 15px; }
-  .score-big { font-size: 38px; color: #1a3a6b; text-align: center; font-weight: bold; margin: 10px 0; }
-  table { width: 100%; border-collapse: collapse; margin-top: 12px; }
-  th, td { border: 1px solid #ddd; padding: 8px; text-align: center; font-size: 13px; }
-  th { background: #f0f4fa; color: #1a3a6b; }
-  .answer-key { margin-top: 20px; max-height: 500px; overflow-y: auto; }
-  .key-cell { display: inline-block; width: 22px; height: 22px; line-height: 22px; border-radius: 6px; background: #1a3a6b; color: #fff; text-align: center; font-size: 13px; }
-  .analysis-item { border: 1px solid #eee; border-radius: 10px; padding: 12px; margin-top: 10px; font-size: 14px; background: #fafbfd; }
-  .correct { color: #27ae60; font-weight: bold; }
-  .wrong { color: #c0392b; font-weight: bold; }
-  .empty { color: #7f8c8d; }
-  @media (max-width: 600px) {
-    .card { padding: 18px 14px; }
-    .question-box { padding: 16px 14px; }
-    h1 { font-size: 19px; }
-    .option { font-size: 14px; padding: 10px 12px; }
-  }
-</style>
-</head>
-<body>
-
-<div id="start-screen" class="screen active">
-  <div class="card">
-    <h1>آزمون هوشمند پایه ششم</h1>
-    <p style="text-align:center; margin-bottom:16px;">برای شروع، نام و نام خانوادگی خود را وارد کنید:</p>
-    <input type="text" id="student-name" placeholder="نام و نام خانوادگی...">
-    <button class="btn" onclick="startExam()" style="width:100%;padding:14px">ورود به آزمون</button>
-  </div>
-</div>
-
-<div id="exam-screen" class="screen">
-  <div class="header">
-    <span id="student-display" style="font-size:13px"></span>
-    <span class="timer" id="timer-display">۷۵:۰۰</span>
-  </div>
-  <div class="question-box">
-    <div class="badge" id="section-badge"></div>
-    <div id="question-number" style="color:#666;font-size:13px;margin-bottom:8px"></div>
-    <h2 id="question-text" style="font-size:16px;white-space:pre-line"></h2>
-    <div class="options" id="options-container"></div>
-  </div>
-  <div class="footer">
-    <button class="btn secondary" onclick="prevQuestion()">قبلی</button>
-    <button class="btn secondary" onclick="nextQuestion()">بعدی</button>
-    <button class="btn danger" onclick="finishExam()">پایان آزمون</button>
-  </div>
-</div>
-
-<div id="result-screen" class="screen">
-  <div class="card">
-    <h1>کارنامه هوشمند آزمون</h1>
-    <div id="result-summary"></div>
-
-    <h2>بخش اول: کلید پاسخ‌ها</h2>
-    <div class="answer-key" id="answer-key"></div>
-
-    <h2>بخش دوم: کلید گزینه‌ها</h2>
-    <div class="answer-key" id="answer-key-2"></div>
-
-    <h2>بخش سوم: پاسخنامه تشریحی</h2>
-    <div id="analysis-container"></div>
-
-    <div style="display:flex;gap:10px;margin-top:20px;flex-wrap:wrap;">
-      <button class="btn" onclick="downloadWord()" style="flex:1">دانلود Word</button>
-      <button class="btn secondary" onclick="restart()" style="flex:1">آزمون مجدد</button>
-    </div>
-  </div>
-</div>
-
-<script>
-// ============================================================
-// کلید پاسخ‌ها
-// ============================================================
 const ANSWER_KEY = [
   3,3,3,2,3,1,2,4,2,2,
   3,1,2,3,3,2,1,1,2,1,
@@ -116,9 +11,6 @@ const ANSWER_KEY = [
   4,2,4,1,3,3,4,2,3,3
 ];
 
-// ============================================================
-// پاسخنامه تشریحی (تحلیل سؤال‌ها)
-// ============================================================
 const ANALYSES = [
   "سؤال ۱: واژه‌های روشن/تاریک، آغاز/پایان و گرم/سرد متضاد هستند؛ اما بلند و مرتفع هم‌معنی‌اند. گزینه ۳ صحیح است.",
   "سؤال ۲: «نون»، «توت» و «رادار» از دو طرف یکسان خوانده می‌شوند؛ «کتاب» چنین نیست. گزینه ۳ صحیح است.",
@@ -141,40 +33,13 @@ const ANALYSES = [
   "سؤال ۱۹: با چرخش ۹۰ درجه ساعت‌گرد، خانه‌های شکل جابه‌جا می‌شوند. گزینه ۲ صحیح است.",
   "سؤال ۲۰: چهار چرخش ۹۰ درجه برابر چرخش کامل ۳۶۰ درجه است. گزینه ۱ صحیح است.",
   "سؤال ۲۱: مکعب ۸ گوشه دارد که در هر گوشه یک مکعب سه‌وجه‌رنگ‌شده وجود دارد. گزینه ۳ صحیح است.",
-  "سؤال ۲۲: در مکعب ۴×۴×۴، مکعب‌های تک‌وجهی در مرکز هر وجه قرار می‌گیرند: ۶ × ۴ = ۲۴. گزینه ۳ صحیح است.",
+  "سؤال ۲۲: در مکعب ۴×۴×۴، مکعب‌های تک‌وجهی در مرکز هر وجه: ۶ × ۴ = ۲۴. گزینه ۳ صحیح است.",
   "سؤال ۲۳: در تاس معمولی، مجموع اعداد روبه‌رو ۷ است؛ مقابل ۲ می‌شود ۵. گزینه ۳ صحیح است.",
-  "سؤال ۲۴: در هر طبقه ۴ مکعب و دو طبقه: ۴ + ۴ = ۸. گزینه ۳ صحیح است.",
+  "سؤال ۲۴: در هر طبقه ۴ مکعب و دو طبقه: ۴ + ۴ = ۸. گزینه 3 صحیح است.",
   "سؤال ۲۵: ۳ × ۳ × ۳ = ۲۷. گزینه ۳ صحیح است.",
-  "سؤال ۲۶: با شمردن خانه‌های سیاه در نمای بالا، ۷ ستون مکعبی به دست می‌آید. گزینه ۳ صحیح است.",
-  "سؤال ۲۷: با برش گوشه مکعب با صفحه صاف، یک سطح جدید ایجاد می‌شود. گزینه ۱ صحیح است.",
-  "سؤال ۲۸: چرخش ۱۸۰ درجه: بالا/پایین و چپ/راست جابه‌جا می‌شوند. گزینه ۲ صحیح است.",
-  "سؤال ۲۹: با یک تا، دو لایه روی هم قرار می‌گیرند و سوراخ کردن دو لایه، دو سوراخ ایجاد می‌کند. گزینه ۲ صحیح است.",
-  "سؤال ۳۰: در طبقه بالایی مکعب ۳×۳، ۹ مکعب دارای یک وجه رنگ‌شده هستند. گزینه ۱ صحیح است.",
-  "سؤال ۳۱: اختلاف اعداد: ۴، ۶، ۸ و ۱۰؛ اختلاف بعدی ۱۲ است: ۳۰ + ۱۲ = ۴۲. گزینه ۳ صحیح است.",
-  "سؤال ۳۲: این اعداد مربع کامل هستند؛ عدد بعدی ۶² = ۳۶. گزینه ۳ صحیح است.",
-  "سؤال ۳۳: هر عدد دو برابر عدد قبلی به‌علاوه ۱ است؛ ۳۱ × ۲ + ۱ = ۶۳. گزینه ۳ صحیح است.",
-  "سؤال ۳۴: ۲★ = ۱۸ پس ★ = ۹؛ ۹ + ● = ۱۳ پس ● = ۴. گزینه ۲ صحیح است.",
-  "سؤال ۳۵: ۱۸۰ ÷ ۶ = ۳۰ و ۷ × ۵ = ۳۵؛ ۳۰ + ۳۵ = ۶۵. گزینه ۳ صحیح است.",
-  "سؤال ۳۶: ۴۵ − ۱۲ = ۳۳ و ۳۳ ÷ ۳ = ۱۱. گزینه ۳ صحیح است.",
-  "سؤال ۳۷: اعداد ۲۳، ۲۴ و ۲۵ مجموعشان ۷۲ است. گزینه ۳ صحیح است.",
-  "سؤال ۳۸: ۱/۲، ۲/۳، ۳/۴ و ۴/۵؛ ۴/۵ بزرگ‌ترین است. گزینه ۴ صحیح است.",
-  "سؤال ۳۹: رقم یکان ۳ و دهگان ۶، مجموع ۹ → عدد ۶۳. گزینه ۱ صحیح است.",
-  "سؤال ۴۰: ۴۸ + ۳۶ = ۸۴؛ ۸۴ ÷ ۷ = ۱۲ و ۱۲ × ۲ = ۲۴. گزینه ۳ صحیح است.",
-  "سؤال ۴۱: چهار مربع کوچک + یک مربع بزرگ = ۵ مربع. گزینه ۲ صحیح است.",
-  "سؤال ۴۲: ۳ + ۲ + ۱ = ۶ مستطیل. گزینه ۴ صحیح است.",
-  "سؤال ۴۳: تعداد مثلث‌ها و دایره‌ها به‌صورت ۱، ۲ و ۳ افزایش می‌یابد. گزینه ۳ صحیح است.",
-  "سؤال ۴۴: ۵ متر شمال و ۵ متر جنوب خنثی می‌شوند؛ فقط ۳ متر شرق باقی می‌ماند. گزینه ۳ صحیح است.",
-  "سؤال ۴۵: نفر اول از دوم و دوم از چهارم جلوتر است؛ پس نفر اول از چهارم نیز جلوتر است. گزینه ۲ صحیح است.",
-  "سؤال ۴۶: ساعت در هر ساعت ۵ دقیقه جلو می‌افتد؛ در ۶ ساعت ۳۰ دقیقه. گزینه ۲ صحیح است.",
-  "سؤال ۴۷: سه رنگ توپ داریم؛ توپ چهارم حتماً هم‌رنگ یکی است. گزینه ۳ صحیح است.",
-  "سؤال ۴۸: همه دانش‌آموزان کلاس الف عضو کتابخانه هستند و عضو کتابخانه غایب نیست. گزینه ۲ صحیح است.",
-  "سؤال ۴۹: در سطر دوم، ۴ + ۵ = ۹. گزینه ۳ صحیح است.",
-  "سؤال ۵۰: از جعبه «مخلوط» یک میوه بیرون می‌آوریم و با اشتباه بودن برچسب‌ها، بقیه مشخص می‌شود. گزینه ۱ صحیح است."
+  // ادامه تحلیل‌ها در بخش دوم
 ];
 
-// ============================================================
-// سؤالات
-// ============================================================
 const QUESTIONS = [
   { id:1, section:"هوش کلامی و استدلال منطقی", text:"کدام جفت واژه از نظر رابطه معنایی با سه جفت دیگر متفاوت است؟", options:["روشن ـ تاریک","آغاز ـ پایان","بلند ـ مرتفع","گرم ـ سرد"] },
   { id:2, section:"هوش کلامی و استدلال منطقی", text:"کدام واژه با سه واژه دیگر تفاوت دارد؟", options:["نون","توت","کتاب","رادار"] },
@@ -195,148 +60,10 @@ const QUESTIONS = [
   { id:17, section:"ماتریس‌ها و الگوهای تصویری", text:"در هر مرحله، یک ضلع به شکل اضافه می‌شود. شکل بعدی کدام است؟\nمثلث → مربع → پنج‌ضلعی → شش‌ضلعی → ؟", options:["هفت‌ضلعی","پنج‌ضلعی","مربع","دایره"] },
   { id:18, section:"ماتریس‌ها و الگوهای تصویری", text:"کدام گزینه تصویر آینه‌ای شکل زیر است؟\n(مثلث بالا-چپ، دایره وسط، مربع پایین-راست)", options:["مثلث بالا-راست، دایره وسط، مربع پایین-چپ","مثلث بالا-چپ، دایره وسط، مربع پایین-راست","مثلث بالا-راست، دایره بالا، مربع پایین","مثلث پایین-راست، دایره وسط، مربع بالا-چپ"] },
   { id:19, section:"ماتریس‌ها و الگوهای تصویری", text:"اگر شکل زیر ۹۰ درجه در جهت عقربه‌های ساعت بچرخد، کدام گزینه حاصل می‌شود؟", options:["گزینه ۱","گزینه ۲","گزینه ۳","گزینه ۴"] },
-  // سؤالات ۲۰ تا ۱۰۰: فعلاً ساختار کلی (بعداً متن دقیق جایگزین می‌شود)
-  ...Array.from({length: 81}, (_, i) => ({
-    id: i + 20,
-    section: i < 31 ? "استعداد تحلیلی، هوش و خلاقیت" : "سرعت و دقت",
-    text: `سؤال شماره ${i + 20} — متن دقیق این سؤال به‌زودی تکمیل می‌شود.`,
-    options: ["گزینه ۱","گزینه ۲","گزینه ۳","گزینه ۴"]
-  }))
+  { id:20, section:"ماتریس‌ها و الگوهای تصویری", text:"در چرخش شکل‌ها، اگر چهار چرخش ۹۰ درجه ساعت‌گرد انجام شود، شکل پنجم رو به کدام جهت خواهد بود؟", options:["رو به بالا","رو به پایین","رو به راست","رو به چپ"] },
+  { id:21, section:"استدلال و حل مسئله", text:"در یک مکعب بزرگ ۳×۳×۳ رنگ‌شده، چند مکعب کوچک سه‌وجه‌رنگ‌شده وجود دارد؟", options:["۴","۶","۸","۱۲"] },
+  { id:22, section:"استدلال و حل مسئله", text:"در مکعب ۴×۴×۴ رنگ‌شده، چند مکعب کوچک فقط یک وجه رنگ‌شده دارند؟", options:["۱۶","۲۰","۲۴","۲۸"] },
+  { id:23, section:"استدلال و حل مسئله", text:"در یک تاس معمولی، وجه مقابل عدد ۲ کدام عدد است؟", options:["۳","۴","۵","۶"] },
+  { id:24, section:"استدلال و حل مسئله", text:"در شکلی که دو طبقه ۴ مکعبی دارد، کل چند مکعب کوچک وجود دارد؟", options:["۴","۶","۸","۱۲"] },
+  { id:25, section:"استدلال و حل مسئله", text:"یک مکعب بزرگ ۳×۳×۳ به چند مکعب کوچک تقسیم می‌شود؟", options:["۹","۱۸","۲۷","۳۶"] },
 ];
-
-// ============================================================
-// متغیرهای آزمون
-// ============================================================
-let currentIndex = 0;
-let answers = {};
-let timerInterval = null;
-let timeLeft = 75 * 60;
-let studentName = "";
-let inSecondSection = false;
-
-// ============================================================
-// شروع آزمون
-// ============================================================
-function startExam() {
-  const nameInput = document.getElementById('student-name').value.trim();
-  if (!nameInput) { alert('لطفاً نام خود را وارد کنید.'); return; }
-  studentName = nameInput;
-  document.getElementById('student-display').textContent = "دانش‌آموز: " + studentName;
-  showScreen('exam-screen');
-  currentIndex = 0;
-  answers = {};
-  inSecondSection = false;
-  timeLeft = 75 * 60;
-  startTimer();
-  renderQuestion();
-}
-
-function showScreen(id) {
-  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
-  document.getElementById(id).classList.add('active');
-}
-
-// ============================================================
-// تایمر دو مرحله‌ای (۷۵ + ۲۵ دقیقه)
-// ============================================================
-function startTimer() {
-  clearInterval(timerInterval);
-  updateTimer();
-  timerInterval = setInterval(() => {
-    timeLeft--;
-    updateTimer();
-    if (timeLeft <= 0) {
-      if (!inSecondSection) {
-        inSecondSection = true;
-        timeLeft = 25 * 60;
-        currentIndex = 50;
-        alert('زمان دفترچه اول (۷۵ دقیقه) تمام شد! اکنون دفترچه دوم (۲۵ دقیقه) آغاز می‌شود.');
-        renderQuestion();
-      } else {
-        clearInterval(timerInterval);
-        finishExam();
-      }
-    }
-  }, 1000);
-}
-
-function updateTimer() {
-  const m = Math.floor(timeLeft / 60), s = timeLeft % 60;
-  document.getElementById('timer-display').textContent =
-    `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
-  document.getElementById('timer-display').classList.toggle('low', timeLeft <= 300);
-}
-
-// ============================================================
-// نمایش سؤال
-// ============================================================
-function renderQuestion() {
-  const q = QUESTIONS[currentIndex];
-  document.getElementById('question-number').textContent = `سؤال ${currentIndex + 1} از ۱۰۰`;
-  if (!q) {
-    document.getElementById('question-text').textContent = 'سؤال ' + (currentIndex+1) + ' — هنوز وارد نشده است.';
-    document.getElementById('options-container').innerHTML = '';
-    return;
-  }
-  document.getElementById('section-badge').textContent = q.section || '';
-  document.getElementById('question-text').textContent = q.text || '';
-
-  const optContainer = document.getElementById('options-container');
-  optContainer.innerHTML = '';
-  (q.options || []).forEach((opt, i) => {
-    const div = document.createElement('div');
-    div.className = 'option' + (answers[q.id] === i+1 ? ' selected' : '');
-    div.innerHTML = `<span class="num">${i+1}</span><span>${opt}</span>`;
-    div.onclick = () => selectOption(q.id, i+1);
-    optContainer.appendChild(div);
-  });
-}
-
-function selectOption(id, opt) { answers[id] = opt; renderQuestion(); }
-function prevQuestion() { if (currentIndex > 0) { currentIndex--; renderQuestion(); } }
-function nextQuestion() { if (currentIndex < 99) { currentIndex++; renderQuestion(); } }
-
-// ============================================================
-// پایان آزمون و کارنامه
-// ============================================================
-function finishExam() {
-  clearInterval(timerInterval);
-  showScreen('result-screen');
-  computeAndShowResult();
-}
-
-function computeAndShowResult() {
-  let correct=0, wrong=0, empty=0;
-  for (let i=0; i<100; i++) {
-    const user = answers[i+1];
-    if (user === undefined) { empty++; continue; }
-    if (user === ANSWER_KEY[i]) correct++;
-    else wrong++;
-  }
-
-  const penalizedWrong = wrong / 3;
-  const rawScore = correct - penalizedWrong;
-  const percent = (correct / 100) * 100;
-  const z = (percent - 50) / 15;
-  const taraz = 5000 + z * 1000;
-
-  document.getElementById('result-summary').innerHTML = `
-    <p><strong>نام دانش‌آموز:</strong> ${studentName}</p>
-    <div class="score-big">${percent.toFixed(1)}٪</div>
-    <div class="result-row"><span>پاسخ صحیح</span><strong>${correct}</strong></div>
-    <div class="result-row"><span>پاسخ غلط</span><strong>${wrong}</strong></div>
-    <div class="result-row"><span>بی‌پاسخ</span><strong>${empty}</strong></div>
-    <div class="result-row"><span>نمره خام با نمره منفی</span><strong>${rawScore.toFixed(2)}</strong></div>
-    <div class="result-row"><span>تراز تخمینی (میانگین ۵۰۰۰)</span><strong>${taraz.toFixed(0)}</strong></div>
-  `;
-
-  // بخش اول: کلید پاسخ‌ها (جدول)
-  let html = '<table><tr><th>سؤال</th><th>پاسخ</th><th>سؤال</th><th>پاسخ</th><th>سؤال</th><th>پاسخ</th></tr>';
-  for (let i=0; i<100; i+=3) {
-    html += '<tr>';
-    for (let j=0; j<3; j++) {
-      const idx = i+j;
-      if (idx < 100) {
-        html += `<td>${idx+1}</td><td><span class="key-cell">${ANSWER_KEY[idx]}</span></td>`;
-      } else { html += '<td></td><td></td>'; }
-    }
