@@ -1,197 +1,266 @@
-// ==========================================
-// کلید پاسخ‌ها (۱۰۰ سؤال - بر اساس پاسخنامه)
-// ==========================================
-const ANSWER_KEY = [
-  // دفترچه اول (۱ تا ۵۰)
-  3,3,3,2,3,1,2,4,2,2,
-  3,1,2,3,3,2,1,1,2,1,
-  3,3,3,3,3,3,1,2,2,1,
-  3,3,3,2,3,3,3,4,1,3,
-  2,4,3,3,2,2,3,2,3,1,
-  // دفترچه دوم (۵۱ تا ۱۰۰)
-  1,2,4,1,2,3,4,4,2,3,
-  1,3,2,4,1,3,1,2,3,1,
-  4,3,4,2,1,3,4,2,2,4,
-  1,2,3,4,1,3,2,4,1,2,
-  4,2,4,1,3,3,4,2,3,3
-];
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>آزمون هوشمند پایه ششم</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: Tahoma, sans-serif; background: #eef2f7; color: #222; line-height: 1.8; }
+  .screen { display: none; min-height: 100vh; padding: 16px; }
+  .screen.active { display: flex; flex-direction: column; align-items: center; }
+  .card { background: #fff; border-radius: 16px; padding: 24px; max-width: 860px; width: 100%; box-shadow: 0 8px 30px rgba(0,0,0,.08); margin-top: 16px; }
+  h1 { color: #1a3a6b; text-align: center; margin-bottom: 16px; font-size: 22px; }
+  h2 { color: #1a3a6b; margin: 18px 0 10px; font-size: 18px; }
+  input[type="text"] { width: 100%; padding: 12px; border-radius: 10px; border: 1px solid #ccc; font-family: inherit; font-size: 15px; margin-bottom: 14px; }
+  .btn { background: #1a3a6b; color: #fff; border: none; padding: 12px 20px; border-radius: 10px; cursor: pointer; font-family: inherit; font-size: 15px; transition: .2s; }
+  .btn:hover { background: #14305a; }
+  .btn.secondary { background: #e5e9f0; color: #222; }
+  .btn.danger { background: #c0392b; }
+  .header { width: 100%; max-width: 860px; display: flex; justify-content: space-between; align-items: center; background: #fff; padding: 12px 18px; border-radius: 12px; margin-bottom: 14px; box-shadow: 0 4px 14px rgba(0,0,0,.06); }
+  .timer { font-weight: bold; color: #1a3a6b; font-size: 18px; background: #f0f4fa; padding: 6px 14px; border-radius: 10px; }
+  .timer.low { color: #c0392b; background: #fdecea; }
+  .question-box { background: #fff; border-radius: 12px; padding: 22px; margin-bottom: 14px; width: 100%; max-width: 860px; box-shadow: 0 4px 14px rgba(0,0,0,.06); }
+  .options { display: flex; flex-direction: column; gap: 10px; margin-top: 14px; }
+  .option { display: flex; align-items: center; gap: 10px; padding: 12px 16px; border: 2px solid #e5e9f0; border-radius: 10px; cursor: pointer; transition: .2s; font-size: 15px; }
+  .option:hover { border-color: #1a3a6b; background: #eef3fb; }
+  .option.selected { border-color: #1a3a6b; background: #dde7f7; }
+  .option .num { width: 28px; height: 28px; border-radius: 50%; background: #fff; border: 2px solid #ccc; display: flex; align-items: center; justify-content: center; font-size: 13px; flex-shrink: 0; }
+  .option.selected .num { background: #1a3a6b; color: #fff; border-color: #1a3a6b; }
+  .footer { width: 100%; max-width: 860px; display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; }
+  .footer .btn { flex: 1; min-width: 100px; }
+  .badge { display: inline-block; padding: 4px 12px; border-radius: 20px; background: #1a3a6b; color: #fff; font-size: 12px; margin-bottom: 10px; }
+  .result-row { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid #eee; font-size: 15px; }
+  .score-big { font-size: 38px; color: #1a3a6b; text-align: center; font-weight: bold; margin: 10px 0; }
+  table { width: 100%; border-collapse: collapse; margin-top: 12px; }
+  th, td { border: 1px solid #ddd; padding: 8px; text-align: center; font-size: 13px; }
+  th { background: #f0f4fa; color: #1a3a6b; }
+  .answer-key { margin-top: 20px; max-height: 500px; overflow-y: auto; }
+  .key-cell { display: inline-block; width: 22px; height: 22px; line-height: 22px; border-radius: 6px; background: #1a3a6b; color: #fff; text-align: center; font-size: 13px; }
+  .analysis-item { border: 1px solid #eee; border-radius: 10px; padding: 12px; margin-top: 10px; font-size: 14px; background: #fafbfd; }
+  .correct { color: #27ae60; font-weight: bold; }
+  .wrong { color: #c0392b; font-weight: bold; }
+  .empty { color: #7f8c8d; }
+</style>
+</head>
+<body>
 
-// ==========================================
-// تحلیل کوتاه هر سؤال (پاسخنامه تشریحی)
-// ==========================================
-const ANALYSES = Array(100).fill("تحلیل تشریحی این سؤال مطابق کلید پاسخنامه تنظیم شده است.");
-ANALYSES[0] = "روشن/تاریک، آغاز/پایان و گرم/سرد متضاد هستند؛ بلند و مرتفع هم‌معنی‌اند.";
-ANALYSES[1] = "نون، توت و رادار پالیندروم هستند؛ کتاب نیست.";
-ANALYSES[2] = "این سؤال نیازمند اصلاح است.";
-ANALYSES[3] = "هیچ کتاب قفسه اول داستانی نیست.";
-ANALYSES[4] = "ترتیب: علی، رضا، سارا، مریم ← نفر سوم سارا است.";
-ANALYSES[5] = "چرخ جزء خودرو است؛ صفحه جزء کتاب.";
-ANALYSES[6] = "ترتیب: امیر، بهرام، سارا، نیما ← نفر دوم بهرام.";
-ANALYSES[7] = "کیلوگرم واحد جرم است؛ بقیه واحد طول.";
-ANALYSES[8] = "باقی‌مانده ۱۰۰ بر ۷ برابر ۲؛ سه‌شنبه + ۲ = پنجشنبه.";
-ANALYSES[9] = "هر پسر ۲ خواهر دارد.";
-ANALYSES[10] = "تعداد شکل‌ها در هر سطر ۱، ۲، ۳ است ← سه دایره.";
-ANALYSES[11] = "چرخش ۹۰ درجه ساعت‌گرد ← جهت بالا.";
-ANALYSES[12] = "اضلاع ۳، ۴، ۵، ۶ ← بعدی هفت‌ضلعی.";
-ANALYSES[13] = "شکل سوم ترکیب دو شکل اول است ← لوزی و دایره.";
-ANALYSES[14] = "تعداد نقطه‌ها افزایشی است ← شش نقطه.";
-ANALYSES[15] = "مثلث به سمت راست حرکت می‌کند.";
-ANALYSES[16] = "اضافه شدن یک ضلع در هر مرحله ← هفت‌ضلعی.";
-ANALYSES[17] = "تصویر آینه‌ای: مثلث راست، دایره وسط، مربع چپ.";
-ANALYSES[18] = "چرخش ۹۰ درجه ساعت‌گرد ← گزینه ۲.";
-ANALYSES[19] = "چهار چرخش ۹۰ درجه = ۳۶۰ درجه ← رو به بالا.";
-ANALYSES[20] = "مکعب ۳×۳×۳ هشت گوشه دارد ← ۸ مکعب سه‌وجهی.";
-ANALYSES[21] = "مکعب ۴×۴×۴: ۶ وجه × ۴ = ۲۴ مکعب تک‌وجهی.";
-ANALYSES[22] = "تاس معمولی: مجموع وجوه روبه‌رو ۷ ← مقابل ۲ می‌شود ۵.";
-ANALYSES[23] = "دو طبقه ۴ مکعبی ← ۸ مکعب.";
-ANALYSES[24] = "۳×۳×۳ = ۲۷.";
-ANALYSES[25] = "شمارش ستون‌های مکعبی ← ۷ ستون.";
-ANALYSES[26] = "برش گوشه مکعب یک سطح جدید ایجاد می‌کند.";
-ANALYSES[27] = "چرخش ۱۸۰ درجه: جابه‌جایی بالا/پایین و چپ/راست.";
-ANALYSES[28] = "یک تا کردن = دو لایه ← دو سوراخ.";
-ANALYSES[29] = "طبقه بالایی ۳×۳ ← ۹ مکعب تک‌وجهی.";
-ANALYSES[30] = "اختلاف‌ها ۴، ۶، ۸، ۱۰ ← بعدی ۱۲؛ ۳۰+۱۲=۴۲.";
-ANALYSES[31] = "اعداد مربع کامل هستند ← ۶²=۳۶.";
-ANALYSES[32] = "هر عدد ۲ برابر قبلی + ۱ ← ۳۱×۲+۱=۶۳.";
-ANALYSES[33] = "۲★=۱۸ پس ★=۹؛ ۹+●=۱۳ پس ●=۴.";
-ANALYSES[34] = "۱۸۰÷۶=۳۰ و ۷×۵=۳۵ ← ۳۰+۳۵=۶۵.";
-ANALYSES[35] = "۴۵−۱۲=۳۳ و ۳۳÷۳=۱۱.";
-ANALYSES[36] = "سه عدد متوالی ۲۳، ۲۴، ۲۵ مجموعشان ۷۲ است.";
-ANALYSES[37] = "بزرگ‌ترین کسر ۴/۵ است.";
-ANALYSES[38] = "عدد ۶۳ ساخته می‌شود.";
-ANALYSES[39] = "۴۸+۳۶=۸۴؛ ۸۴÷۷=۱۲؛ ۱۲×۲=۲۴.";
-ANALYSES[40] = "۴ مربع کوچک + ۱ بزرگ = ۵ مربع.";
-ANALYSES[41] = "۳+۲+۱ = ۶ مستطیل.";
-ANALYSES[42] = "تعداد مثلث و دایره به‌صورت ۱، ۲، ۳ افزایش می‌یابد.";
-ANALYSES[43] = "۵ متر شمال و ۵ متر جنوب خنثی؛ ۳ متر شرق می‌ماند.";
-ANALYSES[44] = "نفر اول از چهارم جلوتر است.";
-ANALYSES[45] = "۶ ساعت × ۵ دقیقه = ۳۰ دقیقه جلوتر ← ۲:۳۰.";
-ANALYSES[46] = "توپ چهارم حتماً هم‌رنگ یکی از سه توپ قبلی است.";
-ANALYSES[47] = "هیچ دانش‌آموز کلاس الف غایب نیست.";
-ANALYSES[48] = "۴+۵=۹.";
-ANALYSES[49] = "با بیرون آوردن یک میوه از جعبه مخلوط، بقیه جعبه‌ها مشخص می‌شوند.";
+<div id="start-screen" class="screen active">
+  <div class="card">
+    <h1>آزمون هوشمند پایه ششم</h1>
+    <p style="text-align:center; margin-bottom:16px;">نام و نام خانوادگی را وارد کنید:</p>
+    <input type="text" id="student-name" placeholder="نام و نام خانوادگی...">
+    <button class="btn" onclick="startExam()" style="width:100%;padding:14px">ورود به آزمون</button>
+  </div>
+</div>
 
-// سؤالات ۵۱ تا ۱۰۰
-ANALYSES[50] = "۸۶۴۳۸ − ۳۵۴۲۶ = ۵۱۰۱۲؛ ۲۴۳۷۱ + ۲۶۶۴۱ = ۵۱۰۱۲.";
-ANALYSES[51] = "۲۴۸۱۹ + ۵۷۳۲۸ = ۸۲۱۴۷؛ ۴۸۹۲۱ + ۳۳۲۲۶ = ۸۲۱۴۷.";
-ANALYSES[52] = "۲۳۷۲۱ + ۴۸۱۹۲ + ۸۶۵۴۱ = ۱۵۸۴۵۴.";
-ANALYSES[53] = "۵۸۴۱۴ + ۴۳۳۷۴ = ۱۰۱۷۸۸؛ ۱۴۳۶۷۲ − ۴۱۸۸۴ = ۱۰۱۷۸۸.";
-ANALYSES[54] = "حذف حداقل قاچ و حلقه.";
-ANALYSES[55] = "حذف حداقل قاچ و حلقه.";
-ANALYSES[56] = "حذف حداقل قاچ و حلقه.";
-ANALYSES[57] = "حذف حداقل قاچ و حلقه.";
-ANALYSES[58] = "حذف حداقل قاچ و حلقه.";
-ANALYSES[59] = "⊗Πβγ ← ۴،۱،۵،۳.";
-ANALYSES[60] = "Πτβε ← ۱،۲،۵،۸.";
-ANALYSES[61] = "۴،۸،۰،۹ ← τ،ε،&،φ.";
-ANALYSES[62] = "۸۱۳۹ − ۶۵۰۷ = ۱۶۳۲.";
-ANALYSES[63] = "۴۹۱۰ + ۳۲۷۵ = ۸۱۸۵.";
-ANALYSES[64] = "مقایسه دو جمله و شمارش تفاوت‌ها.";
-ANALYSES[65] = "مقایسه دو جمله.";
-ANALYSES[66] = "مقایسه دو جمله.";
-ANALYSES[67] = "مقایسه دو جمله.";
-ANALYSES[68] = "کلمه مقلوب نامعنادار.";
-ANALYSES[69] = "کلمه مقلوب نامعنادار.";
-ANALYSES[70] = "کلمه مقلوب نامعنادار.";
-ANALYSES[71] = "کلمه مقلوب نامعنادار.";
-ANALYSES[72] = "کلمه مقلوب نامعنادار.";
-ANALYSES[73] = "شمارش مثلث‌های سفید.";
-ANALYSES[74] = "شمارش مثلث‌های سفید.";
-ANALYSES[75] = "شمارش مثلث‌های سفید.";
-ANALYSES[76] = "شمارش مثلث‌های سفید.";
-ANALYSES[77] = "مسیرهای جهت‌های جغرافیایی.";
-ANALYSES[78] = "مسیرهای جهت‌های جغرافیایی.";
-ANALYSES[79] = "مسیرهای جهت‌های جغرافیایی.";
-ANALYSES[80] = "مسیرهای جهت‌های جغرافیایی.";
-ANALYSES[81] = "مسیرهای حرکت.";
-ANALYSES[82] = "کلمه بدون نقطه.";
-ANALYSES[83] = "کلمه بدون نقطه.";
-ANALYSES[84] = "کلمه بدون نقطه.";
-ANALYSES[85] = "کلمه بدون نقطه.";
-ANALYSES[86] = "شمارش در شکل‌های شبکه‌ای.";
-ANALYSES[87] = "شمارش در شکل‌های شبکه‌ای.";
-ANALYSES[88] = "شمارش در شکل‌های شبکه‌ای.";
-ANALYSES[89] = "شمارش در شکل‌های شبکه‌ای.";
-ANALYSES[90] = "شمارش در شکل‌های شبکه‌ای.";
-ANALYSES[91] = "مجموع ستون جدول.";
-ANALYSES[92] = "ضرب اعداد جدول.";
-ANALYSES[93] = "میانگین ستون جدول.";
-ANALYSES[94] = "مضرب‌های ۵ در جدول.";
-ANALYSES[95] = "مجموع ارقام دو طرف دایره.";
-ANALYSES[96] = "مجموع ارقام دو طرف دایره.";
-ANALYSES[97] = "مجموع ارقام دو طرف دایره.";
-ANALYSES[98] = "مجموع ارقام دو طرف دایره.";
-ANALYSES[99] = "مجموع ارقام دو طرف دایره.";
+<div id="exam-screen" class="screen">
+  <div class="header">
+    <span id="student-display" style="font-size:13px"></span>
+    <span class="timer" id="timer-display">۷۵:۰۰</span>
+  </div>
+  <div class="question-box">
+    <div class="badge" id="section-badge"></div>
+    <div id="question-number" style="color:#666;font-size:13px;margin-bottom:8px"></div>
+    <h2 id="question-text" style="font-size:16px;white-space:pre-line"></h2>
+    <div class="options" id="options-container"></div>
+  </div>
+  <div class="footer">
+    <button class="btn secondary" onclick="prevQuestion()">قبلی</button>
+    <button class="btn secondary" onclick="nextQuestion()">بعدی</button>
+    <button class="btn danger" onclick="finishExam()">پایان آزمون</button>
+  </div>
+</div>
 
-// ==========================================
-// سؤالات ۱۰۰ گانه (متن + ۴ گزینه)
-// ==========================================
-const QUESTIONS = [
-  { id:1, section:"استعداد تحلیلی، هوش و خلاقیت", text:"کدام جفت واژه از نظر رابطه معنایی با سه جفت دیگر متفاوت است؟", options:["روشن ـ تاریک","آغاز ـ پایان","بلند ـ مرتفع","گرم ـ سرد"] },
-  { id:2, section:"استعداد تحلیلی، هوش و خلاقیت", text:"کدام واژه با سه واژه دیگر تفاوت دارد؟", options:["نون","توت","کتاب","رادار"] },
-  { id:3, section:"استعداد تحلیلی، هوش و خلاقیت", text:"در عبارت زیر، تمام علامت‌های جمع و تفریق را با یکدیگر عوض می‌کنیم و سپس عددهای ۳۳ و ۴۵ را نیز جابه‌جا می‌کنیم. کدام عبارت به تساوی تبدیل می‌شود؟", options:["۱۰۱ − ۴۵ ≠ ۱۷۹ + ۳۳","۱۹۸ − ۳۳ ≠ ۲۰۲ + ۴۵","۸۴ + ۳۳ ≠ ۱۰۲ − ۴۵","۳۱۳ + ۴۵ ≠ ۴۱۲ − ۳۳"] },
-  { id:4, section:"استعداد تحلیلی، هوش و خلاقیت", text:"همه کتاب‌های قفسه اول علمی هستند. هیچ کتاب علمی داستانی نیست. کدام نتیجه حتماً درست است؟", options:["همه کتاب‌های داستانی در قفسه اول هستند.","هیچ کتاب قفسه اول داستانی نیست.","همه کتاب‌های علمی در قفسه اول هستند.","هیچ کتاب داستانی وجود ندارد."] },
-  { id:5, section:"استعداد تحلیلی، هوش و خلاقیت", text:"در یک مسابقه، علی از رضا جلوتر است. رضا از سارا جلوتر است و سارا از مریم جلوتر است. نفر سوم مسابقه چه کسی است؟", options:["علی","رضا","سارا","مریم"] },
-  { id:6, section:"استعداد تحلیلی، هوش و خلاقیت", text:"کدام گزینه رابطه‌ای شبیه «چرخ به خودرو» دارد؟", options:["صفحه به کتاب","آب به رودخانه","پرنده به آسمان","درخت به جنگل"] },
-  { id:7, section:"استعداد تحلیلی، هوش و خلاقیت", text:"چهار دانش‌آموز در یک صف ایستاده‌اند. امیر جلوتر از بهرام است، بهرام جلوتر از سارا است و سارا جلوتر از نیما است. نفر دوم کیست؟", options:["امیر","بهرام","سارا","نیما"] },
-  { id:8, section:"استعداد تحلیلی، هوش و خلاقیت", text:"کدام واژه با بقیه هم‌گروه نیست؟", options:["متر","سانتی‌متر","کیلومتر","کیلوگرم"] },
-  { id:9, section:"استعداد تحلیلی، هوش و خلاقیت", text:"اگر امروز سه‌شنبه باشد، ۱۰۰ روز دیگر چه روزی است؟", options:["چهارشنبه","پنجشنبه","جمعه","شنبه"] },
-  { id:10, section:"استعداد تحلیلی، هوش و خلاقیت", text:"در یک خانواده، هر پسر به تعداد برادرانش خواهر دارد. اگر در خانواده ۳ پسر و ۲ دختر باشند، هر پسر چند خواهر دارد؟", options:["۱","۲","۳","۵"] },
-  { id:11, section:"استعداد تحلیلی، هوش و خلاقیت", text:"شکل مناسب را در خانه خالی ماتریس پیدا کنید:\nردیف ۱: ▲ ، ▲▲ ، ▲▲▲\nردیف ۲: ■ ، ■■ ، ■■■\nردیف ۳: ● ، ●● ، ؟", options:["●","●●","●●●","●●●●"] },
-  { id:12, section:"استعداد تحلیلی، هوش و خلاقیت", text:"کدام شکل باید به جای علامت سؤال قرار بگیرد؟\nردیف ۱: ↑ → ↓\nردیف ۲: → ↓ ←\nردیف ۳: ؟ ← ↓", options:["↑","↓","→","←"] },
-  { id:13, section:"استعداد تحلیلی، هوش و خلاقیت", text:"به تغییر تعداد اضلاع توجه کنید. شکل بعدی چیست؟\n۳ ضلع → ۴ ضلع → ۵ ضلع → ۶ ضلع → ؟", options:["مثلث","هفت‌ضلعی","هشت‌ضلعی","دایره"] },
-  { id:14, section:"استعداد تحلیلی، هوش و خلاقیت", text:"در هر سطر، شکل سوم از ترکیب دو شکل قبلی ساخته شده است.\nردیف ۱: ○ ، △ ، ○△\nردیف ۲: □ ، ☆ ، □☆\nردیف ۳: ؟ ، ● ، ◇", options:["◇","●","□","☆"] },
-  { id:15, section:"استعداد تحلیلی، هوش و خلاقیت", text:"در ماتریس زیر، تعداد نقطه‌ها در هر خانه افزایش می‌یابد.\nردیف ۱: ● ، ●● ، ●●●\nردیف ۲: ●● ، ●●● ، ●●●●\nردیف ۳: ؟ ، ●●●● ، ●●●", options:["●●●","●●●●","●●●●●","●●●●●●"] },
-  { id:16, section:"استعداد تحلیلی، هوش و خلاقیت", text:"کدام گزینه ادامه درست الگوی زیر است؟\nمربع با مثلث در چپ → وسط → راست", options:["مثلث به سمت چپ جابه‌جا می‌شود.","مثلث به سمت راست جابه‌جا می‌شود.","مثلث به پایین منتقل می‌شود.","مثلث حذف می‌شود."] },
-  { id:17, section:"استعداد تحلیلی، هوش و خلاقیت", text:"در هر مرحله، یک ضلع به شکل اضافه می‌شود. شکل بعدی کدام است؟\nمثلث → مربع → پنج‌ضلعی → شش‌ضلعی → ؟", options:["هفت‌ضلعی","پنج‌ضلعی","مربع","دایره"] },
-  { id:18, section:"استعداد تحلیلی، هوش و خلاقیت", text:"کدام گزینه تصویر آینه‌ای شکل زیر است؟\n(مثلث بالا-چپ، دایره وسط، مربع پایین-راست)", options:["مثلث بالا-راست، دایره وسط، مربع پایین-چپ","مثلث بالا-چپ، دایره وسط، مربع پایین-راست","مثلث بالا-راست، دایره بالا، مربع پایین","مثلث پایین-راست، دایره وسط، مربع بالا-چپ"] },
-  { id:19, section:"استعداد تحلیلی، هوش و خلاقیت", text:"اگر شکل زیر ۹۰ درجه در جهت عقربه‌های ساعت بچرخد، کدام گزینه حاصل می‌شود؟", options:["گزینه ۱","گزینه ۲","گزینه ۳","گزینه ۴"] },
-  { id:20, section:"استعداد تحلیلی، هوش و خلاقیت", text:"در چرخش شکل‌ها، اگر چهار چرخش ۹۰ درجه ساعت‌گرد انجام شود، شکل پنجم رو به کدام جهت خواهد بود؟", options:["رو به بالا","رو به پایین","رو به راست","رو به چپ"] },
-  { id:21, section:"استعداد تحلیلی، هوش و خلاقیت", text:"در یک مکعب بزرگ ۳×۳×۳ رنگ‌شده، چند مکعب کوچک سه‌وجه‌رنگ‌شده وجود دارد؟", options:["۴","۶","۸","۱۲"] },
-  { id:22, section:"استعداد تحلیلی، هوش و خلاقیت", text:"در مکعب ۴×۴×۴ رنگ‌شده، چند مکعب کوچک فقط یک وجه رنگ‌شده دارند؟", options:["۱۶","۲۰","۲۴","۲۸"] },
-  { id:23, section:"استعداد تحلیلی، هوش و خلاقیت", text:"در یک تاس معمولی، وجه مقابل عدد ۲ کدام عدد است؟", options:["۳","۴","۵","۶"] },
-  { id:24, section:"استعداد تحلیلی، هوش و خلاقیت", text:"در شکلی که دو طبقه ۴ مکعبی دارد، کل چند مکعب کوچک وجود دارد؟", options:["۴","۶","۸","۱۲"] },
-  { id:25, section:"استعداد تحلیلی، هوش و خلاقیت", text:"یک مکعب بزرگ ۳×۳×۳ به چند مکعب کوچک تقسیم می‌شود؟", options:["۹","۱۸","۲۷","۳۶"] },
-  { id:26, section:"استعداد تحلیلی، هوش و خلاقیت", text:"تعداد بلوک‌های کوچک شکل زیر چقدر است؟", options:["۱۵۵","۱۵۰","۸۱","۱۵۲"] },
-  { id:27, section:"استعداد تحلیلی، هوش و خلاقیت", text:"در رابطه هندسی زیر، کدام گزینه به‌جای «؟» قرار می‌گیرد؟", options:["شکل ۱","شکل ۲","شکل ۳","شکل ۴"] },
-  { id:28, section:"استعداد تحلیلی، هوش و خلاقیت", text:"در رابطه اشکال هندسی زیر، کدام گزینه به‌جای «؟» قرار می‌گیرد؟", options:["شکل ۱","شکل ۲","شکل ۳","شکل ۴"] },
-  { id:29, section:"استعداد تحلیلی، هوش و خلاقیت", text:"شکل سمت چپ در کدام گزینه دیده می‌شود؟", options:["شکل ۱","شکل ۲","شکل ۳","شکل ۴"] },
-  { id:30, section:"استعداد تحلیلی، هوش و خلاقیت", text:"در مسئله زمین (ستون الف: ربع ۴/۵ بقیه؛ ستون ب: ثلث ۲۰٪ از ۳ برابر باقی‌مانده)، کدام ستون بزرگ‌تر است؟", options:["الف بزرگ‌تر","برابر","ب بزرگ‌تر","قابل مقایسه نیست"] },
-  { id:31, section:"استعداد تحلیلی، هوش و خلاقیت", text:"اگر ۳/۵ پول به بانک برود و بقیه با سود ۱۰٪ تقسیم شود، کدام ستون بزرگ‌تر است؟", options:["الف بزرگ‌تر","برابر","ب بزرگ‌تر","قابل مقایسه نیست"] },
-  { id:32, section:"استعداد تحلیلی، هوش و خلاقیت", text:"شکل سمت چپ در کدام گزینه دیده می‌شود؟", options:["شکل ۱","شکل ۲","شکل ۳","شکل ۴"] },
-  { id:33, section:"استعداد تحلیلی، هوش و خلاقیت", text:"کدام‌یک از گزینه‌های زیر در شکل مقابل دیده نمی‌شود؟", options:["شکل ۱","شکل ۲","شکل ۳","شکل ۴"] },
-  { id:34, section:"استعداد تحلیلی، هوش و خلاقیت", text:"کدام موقعیت بهترین مثال از گمانه‌زنی است؟", options:["فرانک پس از خواندن مطلبی درباره «جمعه‌های غیررسمی»...","مریم ۳۰ دقیقه در ترافیک...","جعفر پس از مشورت با چند راهنما...","تینا با دیدن مینا حدس می‌زند..."] },
-  { id:35, section:"استعداد تحلیلی، هوش و خلاقیت", text:"رومینا کدام برنامه را برای افزایش کسب‌وکار روزانه‌اش باید به کار بگیرد؟", options:["کوپن ۲۵٪ تخفیف کیک عروسی","نمایشگاه کیک و چشیدن","آگهی نان‌ها و کلوچه‌ها","انتقال فروشگاه"] },
-  { id:36, section:"استعداد تحلیلی، هوش و خلاقیت", text:"در شکل هندسی، اگر هر دو مکعب واحد کوچک را با دو قطره چسب به هم بچسبانیم، در مجموع چند قطره چسب استفاده می‌شود؟", options:["۲۰","۲۱","۴۰","۴۲"] },
-  { id:37, section:"استعداد تحلیلی، هوش و خلاقیت", text:"اگر A، B و C اعداد یک‌رقمی غیرصفر باشند، A+B+C چقدر است؟ (ABC+BCA+CAB=۲۵۵۳)", options:["۱۳","۲۳","۲۵","۱۵"] },
-  { id:38, section:"استعداد تحلیلی، هوش و خلاقیت", text:"با توجه به جایگاه نقاط در شکل‌ها، کدام شکل با بقیه متفاوت است؟", options:["شکل ۱","شکل ۲","شکل ۳","شکل ۴"] },
-  { id:39, section:"استعداد تحلیلی، هوش و خلاقیت", text:"چند عدد سه‌رقمی با مقلوب خودشان برابرند؟", options:["۸۱۰","۷۲۹","۹۰","۹۹"] },
-  { id:40, section:"استعداد تحلیلی، هوش و خلاقیت", text:"با کدام قطعات می‌توانیم شکل زیر را بسازیم؟", options:["A,C,D,B","A,E,F,D","E,A,C,D","C,F,A,B"] },
-  { id:41, section:"استعداد تحلیلی، هوش و خلاقیت", text:"در شکل چهار مربع کوچک + یک مربع بزرگ = چند مربع؟", options:["۴","۵","۶","۷"] },
-  { id:42, section:"استعداد تحلیلی، هوش و خلاقیت", text:"در شکل چند مستطیل وجود دارد؟", options:["۴","۵","۶","۷"] },
-  { id:43, section:"استعداد تحلیلی، هوش و خلاقیت", text:"الگوی شکل‌ها: افزایش تعداد مثلث‌ها و دایره‌ها. بعدی کدام است؟", options:["گزینه ۱","گزینه ۲","گزینه ۳","گزینه ۴"] },
-  { id:44, section:"استعداد تحلیلی، هوش و خلاقیت", text:"حرکت ۵ متر شمال و ۵ متر جنوب و ۳ متر شرق؛ نتیجه نهایی کدام است؟", options:["شمال","جنوب","شرق","غرب"] },
-  { id:45, section:"استعداد تحلیلی، هوش و خلاقیت", text:"اگر نفر اول از دوم و دوم از چهارم جلوتر باشد، کدام نتیجه درست است؟", options:["اول از سوم جلوتر است","اول از چهارم جلوتر است","دوم از سوم جلوتر است","چهارم از دوم جلوتر است"] },
-  { id:46, section:"استعداد تحلیلی، هوش و خلاقیت", text:"ساعتی در هر ساعت ۵ دقیقه جلو می‌افتد. بعد از ۶ ساعت از ۸، ساعت چه ساعتی را نشان می‌دهد؟", options:["۲:۰۰","۲:۳۰","۳:۰۰","۳:۳۰"] },
-  { id:47, section:"استعداد تحلیلی، هوش و خلاقیت", text:"سه رنگ توپ داریم. حداقل چند توپ برداریم تا حتماً دو توپ هم‌رنگ داشته باشیم؟", options:["۳","۴","۵","۶"] },
-  { id:48, section:"استعداد تحلیلی، هوش و خلاقیت", text:"اگر همه دانش‌آموزان کلاس الف عضو کتابخانه باشند و هیچ عضو کتابخانه‌ای غایب نباشد، چه نتیجه‌ای می‌گیریم؟", options:["هیچ دانش‌آموز کلاس الف غایب نیست","همه دانش‌آموزان کتابخانه از کلاس الف هستند","همه غایبان عضو کتابخانه هستند","هیچ دانش‌آموزی غایب نیست"] },
-  { id:49, section:"استعداد تحلیلی، هوش و خلاقیت", text:"در جدول، عدد سطر دوم از جمع متناظر سطر اول و ستون سمت چپ ساخته می‌شود. ۴+۵=؟", options:["۶","۷","۸","۹"] },
-  { id:50, section:"استعداد تحلیلی، هوش و خلاقیت", text:"سه جعبه با برچسب‌های اشتباه. با بیرون آوردن یک میوه از جعبه «مخلوط»، چگونه محتویات بقیه مشخص می‌شود؟", options:["گزینه ۱","گزینه ۲","گزینه ۳","گزینه ۴"] },
+<div id="result-screen" class="screen">
+  <div class="card">
+    <h1>کارنامه هوشمند آزمون</h1>
+    <div id="result-summary"></div>
+    <h2>بخش اول: کلید پاسخ‌ها</h2>
+    <div class="answer-key" id="answer-key"></div>
+    <h2>بخش دوم: کلید گزینه‌ها</h2>
+    <div class="answer-key" id="answer-key-2"></div>
+    <h2>بخش سوم: پاسخنامه تشریحی</h2>
+    <div id="analysis-container"></div>
+    <div style="display:flex;gap:10px;margin-top:20px;flex-wrap:wrap;">
+      <button class="btn" onclick="downloadWord()" style="flex:1">دانلود Word</button>
+      <button class="btn secondary" onclick="restart()" style="flex:1">آزمون مجدد</button>
+    </div>
+  </div>
+</div>
 
-  // ========== سرعت و دقت ==========
-  { id:51, section:"سرعت و دقت", text:"۸۶۴۳۸ − ۳۵۴۲۶ = ۲۴۳۷۱ + ؟", options:["۲۶۶۴۱","۳۶۱۶۱","۲۵۳۱۱","۶۵۶۴۱"] },
-  { id:52, section:"سرعت و دقت", text:"۲۴۸۱۹ + ۵۷۳۲۸ = ۴۸۹۲۱ + ؟", options:["۲۳۳۳۶","۳۳۲۲۶","۶۳۲۲۶","۳۱۱۲۶"] },
-  { id:53, section:"سرعت و دقت", text:"۲۳۷۲۱ + ۴۸۱۹۲ + ۸۶۵۴۱ = ؟", options:["۲۷۸۴۵۴","۱۵۰۴۵۴","۳۵۸۳۵۳","۱۵۸۴۵۴"] },
-  { id:54, section:"سرعت و دقت", text:"۵۸۴۱۴ + ۴۳۳۷۴ = ۱۴۳۶۷۲ − ؟", options:["۴۱۸۸۴","۵۲۴۸۴","۳۲۱۸۴","۳۸۲۸۴"] },
-  { id:55, section:"سرعت و دقت", text:"در شکل دایره‌های تودرتو، حداقل چند قاچ و حلقه باید حذف شود تا همه × حذف شوند؟ (شکل ۵۵)", options:["۱","۲","۳","۴"] },
-  { id:56, section:"سرعت و دقت", text:"در شکل دایره‌های تودرتو، حداقل چند قاچ و حلقه باید حذف شود؟ (شکل ۵۶)", options:["۱","۲","۳","۴"] },
-  { id:57, section:"سرعت و دقت", text:"در شکل دایره‌های تودرتو، حداقل چند قاچ و حلقه باید حذف شود؟ (شکل ۵۷)", options:["۳","۲","۵","۴"] },
-  { id:58, section:"سرعت و دقت", text:"در شکل دایره‌های تودرتو، حداقل چند قاچ و حلقه باید حذف شود؟ (شکل ۵۸)", options:["۵","۶","۴","۳"] },
-  { id:59, section:"سرعت و دقت", text:"در شکل دایره‌های تودرتو، حداقل چند قاچ و حلقه باید حذف شود؟ (شکل ۵۹)", options:["۵","۴","۶","۳"] },
-  { id:60, section:"سرعت و دقت", text:"جدول نمادها: γ=۳، ε=۸، Π=۱، &=۰، φ=۹، ⊗=۴، τ=۲، @=۶، ω=۷، β=۵ — ⊗ Π β γ = ؟", options:["۶-۷-۲-۵","۳-۱-۵-۴","۰-۱-۴-۵","۴-۰-۵-۳"] },
-  { id:61, section:"سرعت و دقت", text:"جدول نمادها: Π τ β ε = ؟", options:["۵-۸-۱-۲","۳-۰-۹-۴","۸-۱-۲-۷","۱-۰-۲-۸"] },
-  { id:62, section:"سرعت و دقت", text:"جدول نمادها: ۴ ۸ ۰ ۹ = ؟", options:["τ-ω-⊗-&","φ-&-⊗-τ","ε-φ-⊗-&","τ-γ-φ-ε"] },
-  { id:63, section:"سرعت و دقت", text:"جدول نمادها: (ε Π γ φ) − (@ β & ω) = ؟", options:["۱۳۶۲","۱۶۳۲","۱۷۳۲","۱۳۷۲"] },
-  { id:64, section:"سرعت و دقت", text:"جدول نمادها: (⊗ φ Π &) + (γ τ ω β) = ؟", options:["۸۲۸۵","۷۲۸۵","۷۱۸۵","۸۱۸۵"] },
-  { id:65, section:"سرعت و دقت", text:"در دو جمله «الف» و «ب» چند تفاوت وجود دارد؟ (۶۵)", options:["۷","۸","۶","۵"] },
-  { id:
+<script src="questions.js"></script>
+<script>
+let currentIndex = 0;
+let answers = {};
+let timerInterval = null;
+let timeLeft = 75 * 60;
+let studentName = "";
+let inSecondSection = false;
+
+function startExam() {
+  const nameInput = document.getElementById('student-name').value.trim();
+  if (!nameInput) { alert('لطفاً نام خود را وارد کنید.'); return; }
+  studentName = nameInput;
+  document.getElementById('student-display').textContent = "دانش‌آموز: " + studentName;
+  showScreen('exam-screen');
+  currentIndex = 0;
+  answers = {};
+  inSecondSection = false;
+  timeLeft = 75 * 60;
+  startTimer();
+  renderQuestion();
+}
+
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+function startTimer() {
+  clearInterval(timerInterval);
+  updateTimer();
+  timerInterval = setInterval(() => {
+    timeLeft--;
+    updateTimer();
+    if (timeLeft <= 0) {
+      if (!inSecondSection) {
+        inSecondSection = true;
+        timeLeft = 35 * 60;
+        currentIndex = 50;
+        alert('زمان دفترچه اول (۷۵ دقیقه) تمام شد! اکنون دفترچه دوم (۳۵ دقیقه) آغاز می‌شود.');
+        renderQuestion();
+      } else {
+        clearInterval(timerInterval);
+        finishExam();
+      }
+    }
+  }, 1000);
+}
+
+function updateTimer() {
+  const m = Math.floor(timeLeft / 60), s = timeLeft % 60;
+  document.getElementById('timer-display').textContent =
+    `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+  document.getElementById('timer-display').classList.toggle('low', timeLeft <= 300);
+}
+
+function renderQuestion() {
+  const q = QUESTIONS[currentIndex];
+  document.getElementById('question-number').textContent = `سؤال ${currentIndex + 1} از ۱۰۰`;
+  if (!q) {
+    document.getElementById('question-text').textContent = 'سؤال ' + (currentIndex+1) + ' — هنوز وارد نشده است.';
+    document.getElementById('options-container').innerHTML = '';
+    return;
+  }
+  document.getElementById('section-badge').textContent = q.section || '';
+  document.getElementById('question-text').textContent = q.text || '';
+
+  const optContainer = document.getElementById('options-container');
+  optContainer.innerHTML = '';
+  (q.options || []).forEach((opt, i) => {
+    const div = document.createElement('div');
+    div.className = 'option' + (answers[q.id] === i+1 ? ' selected' : '');
+    div.innerHTML = `<span class="num">${i+1}</span><span>${opt}</span>`;
+    div.onclick = () => selectOption(q.id, i+1);
+    optContainer.appendChild(div);
+  });
+}
+
+function selectOption(id, opt) { answers[id] = opt; renderQuestion(); }
+function prevQuestion() { if (currentIndex > 0) { currentIndex--; renderQuestion(); } }
+function nextQuestion() { if (currentIndex < 99) { currentIndex++; renderQuestion(); } }
+
+function finishExam() {
+  clearInterval(timerInterval);
+  showScreen('result-screen');
+  computeAndShowResult();
+}
+
+function computeAndShowResult() {
+  let correct=0, wrong=0, empty=0;
+  for (let i=0; i<100; i++) {
+    const user = answers[i+1];
+    if (user === undefined) { empty++; continue; }
+    if (user === ANSWER_KEY[i]) correct++;
+    else wrong++;
+  }
+  const penalizedWrong = wrong / 2;
+  const rawScore = correct * 2 - wrong;
+  const percent = (correct / 100) * 100;
+  const z = (percent - 50) / 15;
+  const taraz = 5000 + z * 1000;
+
+  document.getElementById('result-summary').innerHTML = `
+    <p><strong>نام دانش‌آموز:</strong> ${studentName}</p>
+    <div class="score-big">${percent.toFixed(1)}٪</div>
+    <div class="result-row"><span>پاسخ صحیح</span><strong>${correct}</strong></div>
+    <div class="result-row"><span>پاسخ غلط</span><strong>${wrong}</strong></div>
+    <div class="result-row"><span>بی‌پاسخ</span><strong>${empty}</strong></div>
+    <div class="result-row"><span>نمره خام (۲+ صحیح، ۱- غلط)</span><strong>${rawScore}</strong></div>
+    <div class="result-row"><span>تراز تخمینی (میانگین ۵۰۰۰)</span><strong>${taraz.toFixed(0)}</strong></div>
+  `;
+
+  let html = '<table><tr><th>سؤال</th><th>پاسخ</th><th>سؤال</th><th>پاسخ</th><th>سؤال</th><th>پاسخ</th></tr>';
+  for (let i=0; i<100; i+=3) {
+    html += '<tr>';
+    for (let j=0; j<3; j++) {
+      const idx = i+j;
+      if (idx < 100) {
+        html += `<td>${idx+1}</td><td><span class="key-cell">${ANSWER_KEY[idx]}</span></td>`;
+      } else { html += '<td></td><td></td>'; }
+    }
+    html += '</tr>';
+  }
+  html += '</table>';
+  document.getElementById('answer-key').innerHTML = html;
+  document.getElementById('answer-key-2').innerHTML = html;
+
+  let analysisHtml = '';
+  for (let i=0; i<100; i++) {
+    const userAns = answers[i+1];
+    const correctAns = ANSWER_KEY[i];
+    let status, statusClass;
+    if (userAns === undefined) { status = 'بی‌پاسخ'; statusClass = 'empty'; }
+    else if (userAns === correctAns) { status = 'صحیح'; statusClass = 'correct'; }
+    else { status = 'غلط'; statusClass = 'wrong'; }
+    const analysis = ANALYSES[i] || 'تحلیل این سؤال هنوز وارد نشده است.';
+    analysisHtml += `
+      <div class="analysis-item">
+        <strong>سؤال ${i+1}:</strong> ${analysis}<br>
+        پاسخ صحیح: <span class="correct">گزینه ${correctAns}</span> |
+        پاسخ شما: <span class="${statusClass}">${userAns === undefined ? '—' : 'گزینه ' + userAns}</span> |
+        وضعیت: <span class="${statusClass}">${status}</span>
+      </div>`;
+  }
+  document.getElementById('analysis-container').innerHTML = analysisHtml;
+}
+
+function downloadWord() {
+  const content = `
+    <html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'>
+    <head><meta charset='utf-8'><title>کارنامه</title></head>
+    <body dir='rtl' style="font-family:Tahoma">
+      <h2>کارنامه آزمون ${studentName}</h2>
+      ${document.getElementById('result-summary').innerHTML}
+      <h3>بخش اول: کلید پاسخ‌ها</h3>
+      ${document.getElementById('answer-key').innerHTML}
+      <h3>بخش سوم: پاسخنامه تشریحی</h3>
+      ${document.getElementById('analysis-container').innerHTML}
+    </body></html>`;
+  const blob = new Blob([content], { type: 'application/msword' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'کارنامه_' + studentName + '.doc';
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+function restart() {
+  document.getElementById('student-name').value = '';
+  showScreen('start-screen');
+}
+</script>
+</body>
+</html>
