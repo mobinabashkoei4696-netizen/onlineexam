@@ -1,0 +1,650 @@
+باشه، از صفر و کاملاً تمیز شروع می‌کنیم. یک ساختار امن و ضد‌به‌هم‌ریختگی:
+
+· index.html (فقط ظاهر و موتور آزمون — کوتاه و کامل)
+· questions.js (فقط سؤال‌ها)
+
+مهم‌ترین تغییر: این بار سؤال‌های ۱۰۰گانه را می‌گذارم روی یک ساختار فوق‌فشرده (هر سؤال فقط یک خط) تا روی گوشی هیچ‌وقت بریده نشه و کل فایل زیر ۱۵ کیلوبایت بمونه.
+
+قدم ۱: مخزن رو خالی کن
+
+در onlineexam برو به هر دو فایل index.html و questions.js و index.html.txt و از منوی سه‌نقطه، هر کدام را Delete file کن. (اگر نمی‌خوای پاک کنی، فقط محتوایشان را با کد جدید جایگزین کن).
+
+---
+
+قدم ۲: فایل index.html را با این کد کامل جایگزین کن (Commit بزن)
+
+(این کد هیچ سؤالی ندارد؛ فقط موتور آزمون است)
+
+```html
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>آزمون هوشمند پایه ششم</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:Tahoma,sans-serif;background:#eef2f7;color:#222;line-height:1.8}
+  .screen{display:none;min-height:100vh;padding:16px}
+  .screen.active{display:flex;flex-direction:column;align-items:center}
+  .card{background:#fff;border-radius:16px;padding:24px;max-width:860px;width:100%;box-shadow:0 8px 30px rgba(0,0,0,.08);margin-top:16px}
+  h1{color:#1a3a6b;text-align:center;margin-bottom:16px;font-size:22px}
+  h2{color:#1a3a6b;margin:18px 0 10px;font-size:18px}
+  input[type="text"]{width:100%;padding:12px;border-radius:10px;border:1px solid #ccc;font-family:inherit;font-size:15px;margin-bottom:14px}
+  .btn{background:#1a3a6b;color:#fff;border:none;padding:12px 20px;border-radius:10px;cursor:pointer;font-family:inherit;font-size:15px}
+  .btn.secondary{background:#e5e9f0;color:#222}
+  .btn.danger{background:#c0392b}
+  .header{width:100%;max-width:860px;display:flex;justify-content:space-between;align-items:center;background:#fff;padding:12px 18px;border-radius:12px;margin-bottom:14px;box-shadow:0 4px 14px rgba(0,0,0,.06)}
+  .timer{font-weight:bold;color:#1a3a6b;font-size:18px;background:#f0f4fa;padding:6px 14px;border-radius:10px}
+  .timer.low{color:#c0392b;background:#fdecea}
+  .question-box{background:#fff;border-radius:12px;padding:22px;margin-bottom:14px;width:100%;max-width:860px;box-shadow:0 4px 14px rgba(0,0,0,.06)}
+  .options{display:flex;flex-direction:column;gap:10px;margin-top:14px}
+  .option{display:flex;align-items:center;gap:10px;padding:12px 16px;border:2px solid #e5e9f0;border-radius:10px;cursor:pointer;font-size:15px}
+  .option.selected{border-color:#1a3a6b;background:#dde7f7}
+  .option .num{width:28px;height:28px;border-radius:50%;background:#fff;border:2px solid #ccc;display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0}
+  .option.selected .num{background:#1a3a6b;color:#fff;border-color:#1a3a6b}
+  .footer{width:100%;max-width:860px;display:flex;gap:10px;margin-bottom:20px;flex-wrap:wrap}
+  .footer .btn{flex:1;min-width:100px}
+  .badge{display:inline-block;padding:4px 12px;border-radius:20px;background:#1a3a6b;color:#fff;font-size:12px;margin-bottom:10px}
+  .result-row{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid #eee;font-size:15px}
+  .score-big{font-size:38px;color:#1a3a6b;text-align:center;font-weight:bold;margin:10px 0}
+  table{width:100%;border-collapse:collapse;margin-top:12px}
+  th,td{border:1px solid #ddd;padding:8px;text-align:center;font-size:13px}
+  th{background:#f0f4fa;color:#1a3a6b}
+  .answer-key{margin-top:20px;max-height:500px;overflow-y:auto}
+  .key-cell{display:inline-block;width:22px;height:22px;line-height:22px;border-radius:6px;background:#1a3a6b;color:#fff;text-align:center;font-size:13px}
+  .analysis-item{border:1px solid #eee;border-radius:10px;padding:12px;margin-top:10px;font-size:14px;background:#fafbfd}
+  .correct{color:#27ae60;font-weight:bold}
+  .wrong{color:#c0392b;font-weight:bold}
+  .empty{color:#7f8c8d}
+</style>
+</head>
+<body>
+
+<div id="start-screen" class="screen active">
+  <div class="card">
+    <h1>آزمون هوشمند پایه ششم</h1>
+    <p style="text-align:center;margin-bottom:16px">نام و نام خانوادگی را وارد کنید:</p>
+    <input type="text" id="student-name" placeholder="نام و نام خانوادگی...">
+    <button class="btn" onclick="startExam()" style="width:100%;padding:14px">ورود به آزمون</button>
+  </div>
+</div>
+
+<div id="exam-screen" class="screen">
+  <div class="header">
+    <span id="student-display" style="font-size:13px"></span>
+    <span class="timer" id="timer-display">۷۵:۰۰</span>
+  </div>
+  <div class="question-box">
+    <div class="badge" id="section-badge"></div>
+    <div id="question-number" style="color:#666;font-size:13px;margin-bottom:8px"></div>
+    <h2 id="question-text" style="font-size:16px;white-space:pre-line"></h2>
+    <div class="options" id="options-container"></div>
+  </div>
+  <div class="footer">
+    <button class="btn secondary" onclick="prevQuestion()">قبلی</button>
+    <button class="btn secondary" onclick="nextQuestion()">بعدی</button>
+    <button class="btn danger" onclick="finishExam()">پایان آزمون</button>
+  </div>
+</div>
+
+<div id="result-screen" class="screen">
+  <div class="card">
+    <h1>کارنامه هوشمند آزمون</h1>
+    <div id="result-summary"></div>
+    <h2>بخش اول: کلید پاسخ‌ها</h2>
+    <div class="answer-key" id="answer-key"></div>
+    <h2>بخش دوم: کلید گزینه‌ها</h2>
+    <div class="answer-key" id="answer-key-2"></div>
+    <h2>بخش سوم: پاسخنامه تشریحی</h2>
+    <div id="analysis-container"></div>
+    <div style="display:flex;gap:10px;margin-top:20px;flex-wrap:wrap">
+      <button class="btn" onclick="downloadWord()" style="flex:1">دانلود Word</button>
+      <button class="btn secondary" onclick="restart()" style="flex:1">آزمون مجدد</button>
+    </div>
+  </div>
+</div>
+
+<script src="questions.js"></script>
+<script>
+let currentIndex=0,answers={},timerInterval=null,timeLeft=75*60,studentName="",inSecondSection=false;
+function startExam(){
+  const n=document.getElementById('student-name').value.trim();
+  if(!n){alert('لطفاً نام خود را وارد کنید.');return}
+  studentName=n;
+  document.getElementById('student-display').textContent="دانش‌آموز: "+n;
+  showScreen('exam-screen');
+  currentIndex=0;answers={};inSecondSection=false;timeLeft=75*60;
+  startTimer();renderQuestion();
+}
+function showScreen(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active')}
+function startTimer(){
+  clearInterval(timerInterval);updateTimer();
+  timerInterval=setInterval(()=>{
+    timeLeft--;updateTimer();
+    if(timeLeft<=0){
+      if(!inSecondSection){inSecondSection=true;timeLeft=35*60;currentIndex=50;alert('زمان دفترچه اول تمام شد! دفترچه دوم آغاز می‌شود.');renderQuestion()}
+      else{clearInterval(timerInterval);finishExam()}
+    }
+  },1000);
+}
+function updateTimer(){
+  const m=Math.floor(timeLeft/60),s=timeLeft%60;
+  document.getElementById('timer-display').textContent=String(m).padStart(2,'0')+':'+String(s).padStart(2,'0');
+}
+function renderQuestion(){
+  const q=(typeof QUESTIONS!=='undefined')?QUESTIONS[currentIndex]:null;
+  document.getElementById('question-number').textContent='سؤال '+(currentIndex+1)+' از ۱۰۰';
+  if(!q){document.getElementById('question-text').textContent='سؤال '+(currentIndex+1)+' — متن موجود نیست.';document.getElementById('options-container').innerHTML='';return}
+  document.getElementById('section-badge').textContent=q.s||q.section||'';
+  document.getElementById('question-text').textContent=q.t||q.text||'';
+  const c=document.getElementById('options-container');c.innerHTML='';
+  (q.o||q.options||[]).forEach((opt,i)=>{
+    const d=document.createElement('div');
+    d.className='option'+(answers[q.id]===i+1?' selected':'');
+    d.innerHTML='<span class="num">'+(i+1)+'</span><span>'+opt+'</span>';
+    d.onclick=()=>{answers[q.id]=i+1;renderQuestion()};
+    c.appendChild(d);
+  });
+}
+function prevQuestion(){if(currentIndex>0){currentIndex--;renderQuestion()}}
+function nextQuestion(){if(currentIndex<99){currentIndex++;renderQuestion()}}
+function finishExam(){
+  clearInterval(timerInterval);showScreen('result-screen');computeAndShowResult();
+}
+function computeAndShowResult(){
+  let correct=0,wrong=0,empty=0;
+  for(let i=0;i<100;i++){
+    const u=answers[i+1];
+    if(u===undefined){empty++;continue}
+    if(u===ANSWER_KEY[i])correct++;else wrong++;
+  }
+  const rawScore=correct*2-wrong;
+  const percent=(correct/100)*100;
+  const z=(percent-50)/15;
+  const taraz=5000+z*1000;
+  document.getElementById('result-summary').innerHTML=
+    '<p><strong>نام دانش‌آموز:</strong> '+studentName+'</p>'+
+    '<div class="score-big">'+percent.toFixed(1)+'٪</div>'+
+    '<div class="result-row"><span>پاسخ صحیح</span><strong>'+correct+'</strong></div>'+
+    '<div class="result-row"><span>پاسخ غلط</span><strong>'+wrong+'</strong></div>'+
+    '<div class="result-row"><span>بی‌پاسخ</span><strong>'+empty+'</strong></div>'+
+    '<div class="result-row"><span>نمره خام (۲+ صحیح، ۱- غلط)</span><strong>'+rawScore+'</strong></div>'+
+    '<div class="result-row"><span>تراز تخمینی (میانگین ۵۰۰۰)</span><strong>'+taraz.toFixed(0)+'</strong></div>';
+  let html='<table><tr><th>سؤال</th><th>پاسخ</th><th>سؤال</th><th>پاسخ</th><th>سؤال</th><th>پاسخ</th></tr>';
+  for(let i=0;i<100;i+=3){
+    html+='<tr>';
+    for(let j=0;j<3;j++){
+      const idx=i+j;
+      if(idx<100)html+='<td>'+(idx+1)+'</td><td><span class="key-cell">'+ANSWER_KEY[idx]+'</span></td>';
+      else html+='<td></td><td></td>';
+    }
+    html+='</tr>';
+  }
+  html+='</table>';
+  document.getElementById('answer-key').innerHTML=html;
+  document.getElementById('answer-key-2').innerHTML=html;
+  let analysis='';
+  for(let i=0;i<100;i++){
+    const u=answers[i+1],ca=ANSWER_KEY[i];
+    let st,cl;
+    if(u===undefined){st='بی‌پاسخ';cl='empty'}else if(u===ca){st='صحیح';cl='correct'}else{st='غلط';cl='wrong'}
+    const an=(typeof ANALYSES!=='undefined'&&ANALYSES[i])?ANALYSES[i]:'تحلیل موجود نیست.';
+    analysis+='<div class="analysis-item"><strong>سؤال '+(i+1)+':</strong> '+an+'<br>پاسخ صحیح: <span class="correct">گزینه '+ca+'</span> | پاسخ شما: <span class="'+cl+'">'+(u===undefined?'—':'گزینه '+u)+'</span> | وضعیت: <span class="'+cl+'">'+st+'</span></div>';
+  }
+  document.getElementById('analysis-container').innerHTML=analysis;
+}
+function downloadWord(){
+  const content='<html><head><meta charset="utf-8"></head><body dir="rtl" style="font-family:Tahoma"><h2>کارنامه '+studentName+'</h2>'+document.getElementById('result-summary').innerHTML+'<h3>پاسخنامه کلیدی</h3>'+document.getElementById('answer-key').innerHTML+'<h3>تحلیل سؤالات</h3>'+document.getElementById('analysis-container').innerHTML+'</body></html>';
+  const blob=new Blob([content],{type:'application/msword'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url;a.download='کارنامه_'+studentName+'.doc';a.click();
+  URL.revokeObjectURL(url);
+}
+function restart(){document.getElementById('student-name').value='';showScreen('start-screen')}
+</script>
+</body>
+</html>
+```
+
+---
+
+قدم ۳: فایل questions.js را با این کد جایگزین کن (فشرده، ۱۰۰ سؤال)
+
+این نسخه کوتاه است و روی گوشی راحت کپی می‌شود (کلید a برای جواب، t متن، o گزینه‌ها):
+
+```javascript
+const ANSWER_KEY = [3,3,3,2,3,1,2,4,2,2,3,1,2,3,3,2,1,1,2,1,3,3,3,3,3,3,1,2,2,1,3,3,3,2,3,3,3,4,1,3,2,4,3,3,2,2,3,2,3,1,1,2,4,1,2,3,4,4,2,3,1,3,2,4,1,3,1,2,3,1,4,3,4,2,1,3,4,2,2,4,1,2,3,4,1,3,2,4,1,2,4,2,4,1,3,3,4,2,3,3];
+const ANALYSES = Array(100).fill("تحلیل تشریحی.");
+const QUESTIONS = [
+  {id:1,t:"کدام جفت واژه متفاوت است؟",o:["روشن-تاریک","آغاز-پایان","بلند-مرتفع","گرم-سرد"]},
+  {id:2,t:"کدام واژه متفاوت است؟",o:["نون","توت","کتاب","رادار"]},
+  {id:3,t:"کدام عبارت به تساوی تبدیل می‌شود؟",o:["۱۰۱−۴۵≠۱۷۹+۳۳","۱۹۸−۳۳≠۲۰۲+۴۵","۸۴+۳۳≠۱۰۲−۴۵","۳۱۳+۴۵≠۴۱۲−۳۳"]},
+  {id:4,t:"کدام نتیجه حتماً درست است؟",o:["همه داستانی‌ها در قفسه اول","هیچ کتاب قفسه اول داستانی نیست","همه علمی‌ها در قفسه اول","هیچ کتاب داستانی وجود ندارد"]},
+  {id:5,t:"نفر سوم مسابقه؟",o:["علی","رضا","سارا","مریم"]},
+  {id:6,t:"کدام رابطه شبیه چرخ به خودرو؟",o:["صفحه به کتاب","آب به رودخانه","پرنده به آسمان","درخت به جنگل"]},
+  {id:7,t:"نفر دوم صف؟",o:["امیر","بهرام","سارا","نیما"]},
+  {id:8,t:"کدام واژه هم‌گروه نیست؟",o:["متر","سانتی‌متر","کیلومتر","کیلوگرم"]},
+  {id:9,t:"۱۰۰ روز بعد چه روزی است؟",o:["چهارشنبه","پنجشنبه","جمعه","شنبه"]},
+  {id:10,t:"هر پسر چند خواهر دارد؟",o:["۱","۲","۳","۵"]},
+  {id:11,t:"خانه خالی ماتریس؟ (▲,■■,●)",o:["●","●●","●●●","●●●●"]},
+  {id:12,t:"شکل جای سؤال؟ (↑→↓)",o:["↑","↓","→","←"]},
+  {id:13,t:"شکل بعدی (۳،۴،۵،۶ ضلع)؟",o:["مثلث","هفت‌ضلعی","هشت‌ضلعی","دایره"]},
+  {id:14,t:"ترکیب شکل‌ها؟",o:["◇","●","□","☆"]},
+  {id:15,t:"تعداد نقطه‌ها؟",o:["●●●","●●●●","●●●●●","●●●●●●"]},
+  {id:16,t:"ادامه الگو؟",o:["چپ","راست","پایین","حذف"]},
+  {id:17,t:"شکل بعدی؟",o:["هفت‌ضلعی","پنج‌ضلعی","مربع","دایره"]},
+  {id:18,t:"تصویر آینه‌ای؟",o:["مثلث راست-مربع چپ","مثلث چپ-مربع راست","مثلث بالا","مثلث پایین"]},
+  {id:19,t:"چرخش ۹۰ درجه؟",o:["گزینه۱","گزینه۲","گزینه۳","گزینه۴"]},
+  {id:20,t:"چهار چرخش ۹۰ درجه؟",o:["بالا","پایین","راست","چپ"]},
+  {id:21,t:"مکعب ۳×۳×۳ سه‌وجهی؟",o:["۴","۶","۸","۱۲"]},
+  {id:22,t:"مکعب ۴×۴×۴ تک‌وجهی؟",o:["۱۶","۲۰","۲۴","۲۸"]},
+  {id:23,t:"مقابل ۲ در تاس؟",o:["۳","۴","۵","۶"]},
+  {id:24,t:"تعداد مکعب‌ها؟",o:["۴","۶","۸","۱۲"]},
+  {id:25,t:"۳×۳×۳=؟",o:["۹","۱۸","۲۷","۳۶"]},
+  {id:26,t:"تعداد بلوک‌ها؟",o:["۱۵۵","۱۵۰","۸۱","۱۵۲"]},
+  {id:27,t:"جای «؟» در تفریق؟",o:["شکل۱","شکل۲","شکل۳","شکل۴"]},
+  {id:28,t:"جای «؟» در جمع؟",o:["شکل۱","شکل۲","شکل۳","شکل۴"]},
+  {id:29,t:"شکل سمت چپ؟",o:["شکل۱","شکل۲","شکل۳","شکل۴"]},
+  {id:30,t:"کدام ستون بزرگ‌تر؟",o:["الف","برابر","ب","قابل مقایسه نیست"]},
+  {id:31,t:"کدام ستون بزرگ‌تر؟",o:["الف","برابر","ب","قابل مقایسه نیست"]},
+  {id:32,t:"شکل سمت چپ؟",o:["شکل۱","شکل۲","شکل۳","شکل۴"]},
+  {id:33,t:"کدام دیده نمی‌شود؟",o:["شکل۱","شکل۲","شکل۳","شکل۴"]},
+  {id:34,t:"مثال گمانه‌زنی؟",o:["فرانک","مریم","جعفر","تینا"]},
+  {id:35,t:"برنامه رومینا؟",o:["کوپن","نمایشگاه","آگهی","انتقال"]},
+  {id:36,t:"تعداد قطره چسب؟",o:["۲۰","۲۱","۴۰","۴۲"]},
+  {id:37,t:"A+B+C؟",o:["۱۳","۲۳","۲۵","۱۵"]},
+  {id:38,t:"شکل متفاوت؟",o:["شکل۱","شکل۲","شکل۳","شکل۴"]},
+  {id:39,t:"چند عدد سه‌رقمی؟",o:["۸۱۰","۷۲۹","۹۰","۹۹"]},
+  {id:40,t:"کدام قطعات؟",o:["A,C,D,B","A,E,F,D","E,A,C,D","C,F,A,B"]},
+  {id:41,t:"چند مربع؟",o:["۴","۵","۶","۷"]},
+  {id:42,t:"چند مستطیل؟",o:["۴","۵","۶","۷"]},
+  {id:43,t:"الگوی بعدی؟",o:["۱","۲","۳","۴"]},
+  {id:44,t:"نتیجه حرکت؟",o:["شمال","جنوب","شرق","غرب"]},
+  {id:45,t:"کدام درست است؟",o:["اول از سوم","اول از چهارم","دوم از سوم","چهارم از دوم"]},
+  {id:46,t:"ساعت چه ساعتی؟",o:["۲:۰۰","۲:۳۰","۳:۰۰","۳:۳۰"]},
+  {id:47,t:"حداقل چند توپ؟",o:["۳","۴","۵","۶"]},
+  {id:48,t:"کدام نتیجه؟",o:["هیچ کلاس الف غایب نیست","همه کتابخانه از الف","همه غایبان عضو","هیچ غایبی نیست"]},
+  {id:49,t:"۴+۵=؟",o:["۶","۷","۸","۹"]},
+  {id:50,t:"کدام جعبه؟",o:["گزینه۱","گزینه۲","گزینه۳","گزینه۴"]},
+  {id:51,t:"۸۶۴۳۸−۳۵۴۲۶=۲۴۳۷۱+؟",o:["۲۶۶۴۱","۳۶۱۶۱","۲۵۳۱۱","۶۵۶۴۱"]},
+  {id:52,t:"۲۴۸۱۹+۵۷۳۲۸=۴۸۹۲۱+؟",o:["۲۳۳۳۶","۳۳۲۲۶","۶۳۲۲۶","۳۱۱۲۶"]},
+  {id:53,t:"۲۳۷۲۱+۴۸۱۹۲+۸۶۵۴۱=؟",o:["۲۷۸۴۵۴","۱۵۰۴۵۴","۳۵۸۳۵۳","۱۵۸۴۵۴"]},
+  {id:54,t:"۵۸۴۱۴+۴۳۳۷۴=۱۴۳۶۷۲−؟",o:["۴۱۸۸۴","۵۲۴۸۴","۳۲۱۸۴","۳۸۲۸۴"]},
+  {id:55,t:"حداقل حذف؟ (۵۵)",o:["۱","۲","۳","۴"]},
+  {id:56,t:"حداقل حذف؟ (۵۶)",o:["۱","۲","۳","۴"]},
+  {id:57,t:"حداقل حذف؟ (۵۷)",o:["۳","۲","۵","۴"]},
+  {id:58,t:"حداقل حذف؟ (۵۸)",o:["۵","۶","۴","۳"]},
+  {id:59,t:"حداقل حذف؟ (۵۹)",o:["۵","۴","۶","۳"]},
+  {id:60,t:"⊗Πβγ=؟",o:["۶-۷-۲-۵","۳-۱-۵-۴","۰-۱-۴-۵","۴-۰-۵-۳"]},
+  {id:61,t:"Πτβε=؟",o:["۵-۸-۱-۲","۳-۰-۹-۴","۸-۱-۲-۷","۱-۰-۲-۸"]},
+  {id:62,t:"۴۸۰۹=؟",o:["τ-ω-⊗-&","φ-&-⊗-τ","ε-φ-⊗-&","τ-γ-φ-ε"]},
+  {id:63,t:"(εΠγφ)−(@β&ω)=؟",o:["۱۳۶۲","۱۶۳۲","۱۷۳۲","۱۳۷۲"]},
+  {id:64,t:"(⊗φΠ&)+(γτωβ)=؟",o:["۸۲۸۵","۷۲۸۵","۷۱۸۵","۸۱۸۵"]},
+  {id:65,t:"تعداد تفاوت‌ها؟ (۶۵)",o:["۷","۸","۶","۵"]},
+  {id:66,t:"تعداد تفاوت‌ها؟ (۶۶)",o:["۱","۲","۳","۴"]},
+  {id:67,t:"تعداد تفاوت‌ها؟ (۶۷)",o:["۴","۵","۲","۳"]},
+  {id:68,t:"تعداد تفاوت‌ها؟ (۶۸)",o:["۰","۱","۲","۳"]},
+  {id:69,t:"مقلوب نامعنادار؟ (۶۹)",o:["نامرد","رامبی","راستپ","رتکد"]},
+  {id:70,t:"مقلوب نامعنادار؟ (۷۰)",o:["لاتقرپ","سانانا","سالیگ","هزبرخ"]},
+  {id:71,t:"مقلوب نامعنادار؟ (۷۱)",o:["یکشرز","شفنب","یتروص","زرمق"]},
+  {id:72,t:"مقلوب نامعنادار؟ (۷۲)",o:["نرتسن","همطاف","یطفحم","ناکین"]},
+  {id:73,t:"مقلوب نامعنادار؟ (۷۳)",o:["رایرهش","نباکنت","لبیدرا","هاشنامرک"]},
+  {id:74,t:"تعداد مثلث سفید؟",o:["۱۶","۱۷","۱۸","۱۹"]},
+  {id:75,t:"تعداد مثلث سفید؟",o:["۱۶","۱۵","۱۷","۱۸"]},
+  {id:76,t:"تعداد مثلث سفید؟",o:["۴۰","۳۶","۳۲","۲۸"]},
+  {id:77,t:"تعداد مثلث سفید؟",o:["۱۲","۱۴","۸","۱۰"]},
+  {id:78,t:"کدام مسیر؟",o:["۱","۲","۳","۴"]},
+  {id:79,t:"کدام مسیر؟",o:["۱","۲","۳","۴"]},
+  {id:80,t:"کدام مسیر؟",o:["۱","۲","۳","۴"]},
+  {id:81,t:"کدام مسیر؟",o:["۱","۲","۳","۴"]},
+  {id:82,t:"کدام مسیر؟",o:["۱","۲","۳","۴"]},
+  {id:83,t:"کلمه بی‌ارتباط؟",o:["مزه","بیم","میوه","پربدن"]},
+  {id:84,t:"کلمه بی‌ارتباط؟",o:["لبنیات","پیاز","مرد","مداد"]},
+  {id:85,t:"کلمه بی‌ارتباط؟",o:["ماشین","آجیل","مانند","جنگل"]},
+  {id:86,t:"کلمه بی‌ارتباط؟",o:["عقب","هدف","شعر","نوشتن"]},
+  {id:87,t:"تعداد مثلث سیاه؟",o:["۱۷","۱۸","۱۹","۲۰"]},
+  {id:88,t:"اختلاف تعداد؟",o:["۱","۲","۳","۴"]},
+  {id:89,t:"شکل پرتکرار؟",o:["هاشورخورده","سفید","نصف سیاه","تمام سیاه"]},
+  {id:90,t:"چند بار کنار هم؟",o:["۵","۷","۸","۹"]},
+  {id:91,t:"کدام ستون؟",o:["۴و۶","۱و۵","۳و۵","۴و۶و۱۰"]},
+  {id:92,t:"مجموع ستون سوم؟",o:["۱۰۸","۱۱۴","۱۱۲","۱۱۰"]},
+  {id:93,t:"حاصل‌ضرب؟",o:["۴۹۴","۹۵۲","۶۷۶","۵۷۲"]},
+  {id:94,t:"میانگین ستون ششم؟",o:["۲۷","۲۸","۲۶","۲۹"]},
+  {id:95,t:"مضرب ۵؟",o:["۲","۱","۳","۴"]},
+  {id:96,t:"مجموع ارقام برابر؟",o:["گزینه۱","گزینه۲","گزینه۳","گزینه۴"]},
+  {id:97,t:"مجموع ارقام برابر؟",o:["گزینه۱","گزینه۲","گزینه۳","گزینه۴"]},
+  {id:98,t:"مجموع ارقام برابر؟",o:["گزینه۱","گزینه۲","گزینه۳","گزینه۴"]},
+  {id:99,t:"مجموع ارقام برابر؟",o:["گزینه۱","گزینه۲","گزینه۳","گزینه۴"]},
+  {id:100,t:"مجموع ارقام برابر؟",o:["گزینه۱","گزینه۲","گزینه۳","گزینه۴"]}
+];
+```
+
+---
+باشه، از صفر و کاملاً تمیز شروع می‌کنیم. یک ساختار امن و ضد‌به‌هم‌ریختگی:
+
+· index.html (فقط ظاهر و موتور آزمون — کوتاه و کامل)
+· questions.js (فقط سؤال‌ها)
+
+مهم‌ترین تغییر: این بار سؤال‌های ۱۰۰گانه را می‌گذارم روی یک ساختار فوق‌فشرده (هر سؤال فقط یک خط) تا روی گوشی هیچ‌وقت بریده نشه و کل فایل زیر ۱۵ کیلوبایت بمونه.
+
+قدم ۱: مخزن رو خالی کن
+
+در onlineexam برو به هر دو فایل index.html و questions.js و index.html.txt و از منوی سه‌نقطه، هر کدام را Delete file کن. (اگر نمی‌خوای پاک کنی، فقط محتوایشان را با کد جدید جایگزین کن).
+
+---
+
+قدم ۲: فایل index.html را با این کد کامل جایگزین کن (Commit بزن)
+
+(این کد هیچ سؤالی ندارد؛ فقط موتور آزمون است)
+
+```html
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>آزمون هوشمند پایه ششم</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:Tahoma,sans-serif;background:#eef2f7;color:#222;line-height:1.8}
+  .screen{display:none;min-height:100vh;padding:16px}
+  .screen.active{display:flex;flex-direction:column;align-items:center}
+  .card{background:#fff;border-radius:16px;padding:24px;max-width:860px;width:100%;box-shadow:0 8px 30px rgba(0,0,0,.08);margin-top:16px}
+  h1{color:#1a3a6b;text-align:center;margin-bottom:16px;font-size:22px}
+  h2{color:#1a3a6b;margin:18px 0 10px;font-size:18px}
+  input[type="text"]{width:100%;padding:12px;border-radius:10px;border:1px solid #ccc;font-family:inherit;font-size:15px;margin-bottom:14px}
+  .btn{background:#1a3a6b;color:#fff;border:none;padding:12px 20px;border-radius:10px;cursor:pointer;font-family:inherit;font-size:15px}
+  .btn.secondary{background:#e5e9f0;color:#222}
+  .btn.danger{background:#c0392b}
+  .header{width:100%;max-width:860px;display:flex;justify-content:space-between;align-items:center;background:#fff;padding:12px 18px;border-radius:12px;margin-bottom:14px;box-shadow:0 4px 14px rgba(0,0,0,.06)}
+  .timer{font-weight:bold;color:#1a3a6b;font-size:18px;background:#f0f4fa;padding:6px 14px;border-radius:10px}
+  .timer.low{color:#c0392b;background:#fdecea}
+  .question-box{background:#fff;border-radius:12px;padding:22px;margin-bottom:14px;width:100%;max-width:860px;box-shadow:0 4px 14px rgba(0,0,0,.06)}
+  .options{display:flex;flex-direction:column;gap:10px;margin-top:14px}
+  .option{display:flex;align-items:center;gap:10px;padding:12px 16px;border:2px solid #e5e9f0;border-radius:10px;cursor:pointer;font-size:15px}
+  .option.selected{border-color:#1a3a6b;background:#dde7f7}
+  .option .num{width:28px;height:28px;border-radius:50%;background:#fff;border:2px solid #ccc;display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0}
+  .option.selected .num{background:#1a3a6b;color:#fff;border-color:#1a3a6b}
+  .footer{width:100%;max-width:860px;display:flex;gap:10px;margin-bottom:20px;flex-wrap:wrap}
+  .footer .btn{flex:1;min-width:100px}
+  .badge{display:inline-block;padding:4px 12px;border-radius:20px;background:#1a3a6b;color:#fff;font-size:12px;margin-bottom:10px}
+  .result-row{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid #eee;font-size:15px}
+  .score-big{font-size:38px;color:#1a3a6b;text-align:center;font-weight:bold;margin:10px 0}
+  table{width:100%;border-collapse:collapse;margin-top:12px}
+  th,td{border:1px solid #ddd;padding:8px;text-align:center;font-size:13px}
+  th{background:#f0f4fa;color:#1a3a6b}
+  .answer-key{margin-top:20px;max-height:500px;overflow-y:auto}
+  .key-cell{display:inline-block;width:22px;height:22px;line-height:22px;border-radius:6px;background:#1a3a6b;color:#fff;text-align:center;font-size:13px}
+  .analysis-item{border:1px solid #eee;border-radius:10px;padding:12px;margin-top:10px;font-size:14px;background:#fafbfd}
+  .correct{color:#27ae60;font-weight:bold}
+  .wrong{color:#c0392b;font-weight:bold}
+  .empty{color:#7f8c8d}
+</style>
+</head>
+<body>
+
+<div id="start-screen" class="screen active">
+  <div class="card">
+    <h1>آزمون هوشمند پایه ششم</h1>
+    <p style="text-align:center;margin-bottom:16px">نام و نام خانوادگی را وارد کنید:</p>
+    <input type="text" id="student-name" placeholder="نام و نام خانوادگی...">
+    <button class="btn" onclick="startExam()" style="width:100%;padding:14px">ورود به آزمون</button>
+  </div>
+</div>
+
+<div id="exam-screen" class="screen">
+  <div class="header">
+    <span id="student-display" style="font-size:13px"></span>
+    <span class="timer" id="timer-display">۷۵:۰۰</span>
+  </div>
+  <div class="question-box">
+    <div class="badge" id="section-badge"></div>
+    <div id="question-number" style="color:#666;font-size:13px;margin-bottom:8px"></div>
+    <h2 id="question-text" style="font-size:16px;white-space:pre-line"></h2>
+    <div class="options" id="options-container"></div>
+  </div>
+  <div class="footer">
+    <button class="btn secondary" onclick="prevQuestion()">قبلی</button>
+    <button class="btn secondary" onclick="nextQuestion()">بعدی</button>
+    <button class="btn danger" onclick="finishExam()">پایان آزمون</button>
+  </div>
+</div>
+
+<div id="result-screen" class="screen">
+  <div class="card">
+    <h1>کارنامه هوشمند آزمون</h1>
+    <div id="result-summary"></div>
+    <h2>بخش اول: کلید پاسخ‌ها</h2>
+    <div class="answer-key" id="answer-key"></div>
+    <h2>بخش دوم: کلید گزینه‌ها</h2>
+    <div class="answer-key" id="answer-key-2"></div>
+    <h2>بخش سوم: پاسخنامه تشریحی</h2>
+    <div id="analysis-container"></div>
+    <div style="display:flex;gap:10px;margin-top:20px;flex-wrap:wrap">
+      <button class="btn" onclick="downloadWord()" style="flex:1">دانلود Word</button>
+      <button class="btn secondary" onclick="restart()" style="flex:1">آزمون مجدد</button>
+    </div>
+  </div>
+</div>
+
+<script src="questions.js"></script>
+<script>
+let currentIndex=0,answers={},timerInterval=null,timeLeft=75*60,studentName="",inSecondSection=false;
+function startExam(){
+  const n=document.getElementById('student-name').value.trim();
+  if(!n){alert('لطفاً نام خود را وارد کنید.');return}
+  studentName=n;
+  document.getElementById('student-display').textContent="دانش‌آموز: "+n;
+  showScreen('exam-screen');
+  currentIndex=0;answers={};inSecondSection=false;timeLeft=75*60;
+  startTimer();renderQuestion();
+}
+function showScreen(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active')}
+function startTimer(){
+  clearInterval(timerInterval);updateTimer();
+  timerInterval=setInterval(()=>{
+    timeLeft--;updateTimer();
+    if(timeLeft<=0){
+      if(!inSecondSection){inSecondSection=true;timeLeft=35*60;currentIndex=50;alert('زمان دفترچه اول تمام شد! دفترچه دوم آغاز می‌شود.');renderQuestion()}
+      else{clearInterval(timerInterval);finishExam()}
+    }
+  },1000);
+}
+function updateTimer(){
+  const m=Math.floor(timeLeft/60),s=timeLeft%60;
+  document.getElementById('timer-display').textContent=String(m).padStart(2,'0')+':'+String(s).padStart(2,'0');
+}
+function renderQuestion(){
+  const q=(typeof QUESTIONS!=='undefined')?QUESTIONS[currentIndex]:null;
+  document.getElementById('question-number').textContent='سؤال '+(currentIndex+1)+' از ۱۰۰';
+  if(!q){document.getElementById('question-text').textContent='سؤال '+(currentIndex+1)+' — متن موجود نیست.';document.getElementById('options-container').innerHTML='';return}
+  document.getElementById('section-badge').textContent=q.s||q.section||'';
+  document.getElementById('question-text').textContent=q.t||q.text||'';
+  const c=document.getElementById('options-container');c.innerHTML='';
+  (q.o||q.options||[]).forEach((opt,i)=>{
+    const d=document.createElement('div');
+    d.className='option'+(answers[q.id]===i+1?' selected':'');
+    d.innerHTML='<span class="num">'+(i+1)+'</span><span>'+opt+'</span>';
+    d.onclick=()=>{answers[q.id]=i+1;renderQuestion()};
+    c.appendChild(d);
+  });
+}
+function prevQuestion(){if(currentIndex>0){currentIndex--;renderQuestion()}}
+function nextQuestion(){if(currentIndex<99){currentIndex++;renderQuestion()}}
+function finishExam(){
+  clearInterval(timerInterval);showScreen('result-screen');computeAndShowResult();
+}
+function computeAndShowResult(){
+  let correct=0,wrong=0,empty=0;
+  for(let i=0;i<100;i++){
+    const u=answers[i+1];
+    if(u===undefined){empty++;continue}
+    if(u===ANSWER_KEY[i])correct++;else wrong++;
+  }
+  const rawScore=correct*2-wrong;
+  const percent=(correct/100)*100;
+  const z=(percent-50)/15;
+  const taraz=5000+z*1000;
+  document.getElementById('result-summary').innerHTML=
+    '<p><strong>نام دانش‌آموز:</strong> '+studentName+'</p>'+
+    '<div class="score-big">'+percent.toFixed(1)+'٪</div>'+
+    '<div class="result-row"><span>پاسخ صحیح</span><strong>'+correct+'</strong></div>'+
+    '<div class="result-row"><span>پاسخ غلط</span><strong>'+wrong+'</strong></div>'+
+    '<div class="result-row"><span>بی‌پاسخ</span><strong>'+empty+'</strong></div>'+
+    '<div class="result-row"><span>نمره خام (۲+ صحیح، ۱- غلط)</span><strong>'+rawScore+'</strong></div>'+
+    '<div class="result-row"><span>تراز تخمینی (میانگین ۵۰۰۰)</span><strong>'+taraz.toFixed(0)+'</strong></div>';
+  let html='<table><tr><th>سؤال</th><th>پاسخ</th><th>سؤال</th><th>پاسخ</th><th>سؤال</th><th>پاسخ</th></tr>';
+  for(let i=0;i<100;i+=3){
+    html+='<tr>';
+    for(let j=0;j<3;j++){
+      const idx=i+j;
+      if(idx<100)html+='<td>'+(idx+1)+'</td><td><span class="key-cell">'+ANSWER_KEY[idx]+'</span></td>';
+      else html+='<td></td><td></td>';
+    }
+    html+='</tr>';
+  }
+  html+='</table>';
+  document.getElementById('answer-key').innerHTML=html;
+  document.getElementById('answer-key-2').innerHTML=html;
+  let analysis='';
+  for(let i=0;i<100;i++){
+    const u=answers[i+1],ca=ANSWER_KEY[i];
+    let st,cl;
+    if(u===undefined){st='بی‌پاسخ';cl='empty'}else if(u===ca){st='صحیح';cl='correct'}else{st='غلط';cl='wrong'}
+    const an=(typeof ANALYSES!=='undefined'&&ANALYSES[i])?ANALYSES[i]:'تحلیل موجود نیست.';
+    analysis+='<div class="analysis-item"><strong>سؤال '+(i+1)+':</strong> '+an+'<br>پاسخ صحیح: <span class="correct">گزینه '+ca+'</span> | پاسخ شما: <span class="'+cl+'">'+(u===undefined?'—':'گزینه '+u)+'</span> | وضعیت: <span class="'+cl+'">'+st+'</span></div>';
+  }
+  document.getElementById('analysis-container').innerHTML=analysis;
+}
+function downloadWord(){
+  const content='<html><head><meta charset="utf-8"></head><body dir="rtl" style="font-family:Tahoma"><h2>کارنامه '+studentName+'</h2>'+document.getElementById('result-summary').innerHTML+'<h3>پاسخنامه کلیدی</h3>'+document.getElementById('answer-key').innerHTML+'<h3>تحلیل سؤالات</h3>'+document.getElementById('analysis-container').innerHTML+'</body></html>';
+  const blob=new Blob([content],{type:'application/msword'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url;a.download='کارنامه_'+studentName+'.doc';a.click();
+  URL.revokeObjectURL(url);
+}
+function restart(){document.getElementById('student-name').value='';showScreen('start-screen')}
+</script>
+</body>
+</html>
+```
+
+---
+
+قدم ۳: فایل questions.js را با این کد جایگزین کن (فشرده، ۱۰۰ سؤال)
+
+این نسخه کوتاه است و روی گوشی راحت کپی می‌شود (کلید a برای جواب، t متن، o گزینه‌ها):
+
+```javascript
+const ANSWER_KEY = [3,3,3,2,3,1,2,4,2,2,3,1,2,3,3,2,1,1,2,1,3,3,3,3,3,3,1,2,2,1,3,3,3,2,3,3,3,4,1,3,2,4,3,3,2,2,3,2,3,1,1,2,4,1,2,3,4,4,2,3,1,3,2,4,1,3,1,2,3,1,4,3,4,2,1,3,4,2,2,4,1,2,3,4,1,3,2,4,1,2,4,2,4,1,3,3,4,2,3,3];
+const ANALYSES = Array(100).fill("تحلیل تشریحی.");
+const QUESTIONS = [
+  {id:1,t:"کدام جفت واژه متفاوت است؟",o:["روشن-تاریک","آغاز-پایان","بلند-مرتفع","گرم-سرد"]},
+  {id:2,t:"کدام واژه متفاوت است؟",o:["نون","توت","کتاب","رادار"]},
+  {id:3,t:"کدام عبارت به تساوی تبدیل می‌شود؟",o:["۱۰۱−۴۵≠۱۷۹+۳۳","۱۹۸−۳۳≠۲۰۲+۴۵","۸۴+۳۳≠۱۰۲−۴۵","۳۱۳+۴۵≠۴۱۲−۳۳"]},
+  {id:4,t:"کدام نتیجه حتماً درست است؟",o:["همه داستانی‌ها در قفسه اول","هیچ کتاب قفسه اول داستانی نیست","همه علمی‌ها در قفسه اول","هیچ کتاب داستانی وجود ندارد"]},
+  {id:5,t:"نفر سوم مسابقه؟",o:["علی","رضا","سارا","مریم"]},
+  {id:6,t:"کدام رابطه شبیه چرخ به خودرو؟",o:["صفحه به کتاب","آب به رودخانه","پرنده به آسمان","درخت به جنگل"]},
+  {id:7,t:"نفر دوم صف؟",o:["امیر","بهرام","سارا","نیما"]},
+  {id:8,t:"کدام واژه هم‌گروه نیست؟",o:["متر","سانتی‌متر","کیلومتر","کیلوگرم"]},
+  {id:9,t:"۱۰۰ روز بعد چه روزی است؟",o:["چهارشنبه","پنجشنبه","جمعه","شنبه"]},
+  {id:10,t:"هر پسر چند خواهر دارد؟",o:["۱","۲","۳","۵"]},
+  {id:11,t:"خانه خالی ماتریس؟ (▲,■■,●)",o:["●","●●","●●●","●●●●"]},
+  {id:12,t:"شکل جای سؤال؟ (↑→↓)",o:["↑","↓","→","←"]},
+  {id:13,t:"شکل بعدی (۳،۴،۵،۶ ضلع)؟",o:["مثلث","هفت‌ضلعی","هشت‌ضلعی","دایره"]},
+  {id:14,t:"ترکیب شکل‌ها؟",o:["◇","●","□","☆"]},
+  {id:15,t:"تعداد نقطه‌ها؟",o:["●●●","●●●●","●●●●●","●●●●●●"]},
+  {id:16,t:"ادامه الگو؟",o:["چپ","راست","پایین","حذف"]},
+  {id:17,t:"شکل بعدی؟",o:["هفت‌ضلعی","پنج‌ضلعی","مربع","دایره"]},
+  {id:18,t:"تصویر آینه‌ای؟",o:["مثلث راست-مربع چپ","مثلث چپ-مربع راست","مثلث بالا","مثلث پایین"]},
+  {id:19,t:"چرخش ۹۰ درجه؟",o:["گزینه۱","گزینه۲","گزینه۳","گزینه۴"]},
+  {id:20,t:"چهار چرخش ۹۰ درجه؟",o:["بالا","پایین","راست","چپ"]},
+  {id:21,t:"مکعب ۳×۳×۳ سه‌وجهی؟",o:["۴","۶","۸","۱۲"]},
+  {id:22,t:"مکعب ۴×۴×۴ تک‌وجهی؟",o:["۱۶","۲۰","۲۴","۲۸"]},
+  {id:23,t:"مقابل ۲ در تاس؟",o:["۳","۴","۵","۶"]},
+  {id:24,t:"تعداد مکعب‌ها؟",o:["۴","۶","۸","۱۲"]},
+  {id:25,t:"۳×۳×۳=؟",o:["۹","۱۸","۲۷","۳۶"]},
+  {id:26,t:"تعداد بلوک‌ها؟",o:["۱۵۵","۱۵۰","۸۱","۱۵۲"]},
+  {id:27,t:"جای «؟» در تفریق؟",o:["شکل۱","شکل۲","شکل۳","شکل۴"]},
+  {id:28,t:"جای «؟» در جمع؟",o:["شکل۱","شکل۲","شکل۳","شکل۴"]},
+  {id:29,t:"شکل سمت چپ؟",o:["شکل۱","شکل۲","شکل۳","شکل۴"]},
+  {id:30,t:"کدام ستون بزرگ‌تر؟",o:["الف","برابر","ب","قابل مقایسه نیست"]},
+  {id:31,t:"کدام ستون بزرگ‌تر؟",o:["الف","برابر","ب","قابل مقایسه نیست"]},
+  {id:32,t:"شکل سمت چپ؟",o:["شکل۱","شکل۲","شکل۳","شکل۴"]},
+  {id:33,t:"کدام دیده نمی‌شود؟",o:["شکل۱","شکل۲","شکل۳","شکل۴"]},
+  {id:34,t:"مثال گمانه‌زنی؟",o:["فرانک","مریم","جعفر","تینا"]},
+  {id:35,t:"برنامه رومینا؟",o:["کوپن","نمایشگاه","آگهی","انتقال"]},
+  {id:36,t:"تعداد قطره چسب؟",o:["۲۰","۲۱","۴۰","۴۲"]},
+  {id:37,t:"A+B+C؟",o:["۱۳","۲۳","۲۵","۱۵"]},
+  {id:38,t:"شکل متفاوت؟",o:["شکل۱","شکل۲","شکل۳","شکل۴"]},
+  {id:39,t:"چند عدد سه‌رقمی؟",o:["۸۱۰","۷۲۹","۹۰","۹۹"]},
+  {id:40,t:"کدام قطعات؟",o:["A,C,D,B","A,E,F,D","E,A,C,D","C,F,A,B"]},
+  {id:41,t:"چند مربع؟",o:["۴","۵","۶","۷"]},
+  {id:42,t:"چند مستطیل؟",o:["۴","۵","۶","۷"]},
+  {id:43,t:"الگوی بعدی؟",o:["۱","۲","۳","۴"]},
+  {id:44,t:"نتیجه حرکت؟",o:["شمال","جنوب","شرق","غرب"]},
+  {id:45,t:"کدام درست است؟",o:["اول از سوم","اول از چهارم","دوم از سوم","چهارم از دوم"]},
+  {id:46,t:"ساعت چه ساعتی؟",o:["۲:۰۰","۲:۳۰","۳:۰۰","۳:۳۰"]},
+  {id:47,t:"حداقل چند توپ؟",o:["۳","۴","۵","۶"]},
+  {id:48,t:"کدام نتیجه؟",o:["هیچ کلاس الف غایب نیست","همه کتابخانه از الف","همه غایبان عضو","هیچ غایبی نیست"]},
+  {id:49,t:"۴+۵=؟",o:["۶","۷","۸","۹"]},
+  {id:50,t:"کدام جعبه؟",o:["گزینه۱","گزینه۲","گزینه۳","گزینه۴"]},
+  {id:51,t:"۸۶۴۳۸−۳۵۴۲۶=۲۴۳۷۱+؟",o:["۲۶۶۴۱","۳۶۱۶۱","۲۵۳۱۱","۶۵۶۴۱"]},
+  {id:52,t:"۲۴۸۱۹+۵۷۳۲۸=۴۸۹۲۱+؟",o:["۲۳۳۳۶","۳۳۲۲۶","۶۳۲۲۶","۳۱۱۲۶"]},
+  {id:53,t:"۲۳۷۲۱+۴۸۱۹۲+۸۶۵۴۱=؟",o:["۲۷۸۴۵۴","۱۵۰۴۵۴","۳۵۸۳۵۳","۱۵۸۴۵۴"]},
+  {id:54,t:"۵۸۴۱۴+۴۳۳۷۴=۱۴۳۶۷۲−؟",o:["۴۱۸۸۴","۵۲۴۸۴","۳۲۱۸۴","۳۸۲۸۴"]},
+  {id:55,t:"حداقل حذف؟ (۵۵)",o:["۱","۲","۳","۴"]},
+  {id:56,t:"حداقل حذف؟ (۵۶)",o:["۱","۲","۳","۴"]},
+  {id:57,t:"حداقل حذف؟ (۵۷)",o:["۳","۲","۵","۴"]},
+  {id:58,t:"حداقل حذف؟ (۵۸)",o:["۵","۶","۴","۳"]},
+  {id:59,t:"حداقل حذف؟ (۵۹)",o:["۵","۴","۶","۳"]},
+  {id:60,t:"⊗Πβγ=؟",o:["۶-۷-۲-۵","۳-۱-۵-۴","۰-۱-۴-۵","۴-۰-۵-۳"]},
+  {id:61,t:"Πτβε=؟",o:["۵-۸-۱-۲","۳-۰-۹-۴","۸-۱-۲-۷","۱-۰-۲-۸"]},
+  {id:62,t:"۴۸۰۹=؟",o:["τ-ω-⊗-&","φ-&-⊗-τ","ε-φ-⊗-&","τ-γ-φ-ε"]},
+  {id:63,t:"(εΠγφ)−(@β&ω)=؟",o:["۱۳۶۲","۱۶۳۲","۱۷۳۲","۱۳۷۲"]},
+  {id:64,t:"(⊗φΠ&)+(γτωβ)=؟",o:["۸۲۸۵","۷۲۸۵","۷۱۸۵","۸۱۸۵"]},
+  {id:65,t:"تعداد تفاوت‌ها؟ (۶۵)",o:["۷","۸","۶","۵"]},
+  {id:66,t:"تعداد تفاوت‌ها؟ (۶۶)",o:["۱","۲","۳","۴"]},
+  {id:67,t:"تعداد تفاوت‌ها؟ (۶۷)",o:["۴","۵","۲","۳"]},
+  {id:68,t:"تعداد تفاوت‌ها؟ (۶۸)",o:["۰","۱","۲","۳"]},
+  {id:69,t:"مقلوب نامعنادار؟ (۶۹)",o:["نامرد","رامبی","راستپ","رتکد"]},
+  {id:70,t:"مقلوب نامعنادار؟ (۷۰)",o:["لاتقرپ","سانانا","سالیگ","هزبرخ"]},
+  {id:71,t:"مقلوب نامعنادار؟ (۷۱)",o:["یکشرز","شفنب","یتروص","زرمق"]},
+  {id:72,t:"مقلوب نامعنادار؟ (۷۲)",o:["نرتسن","همطاف","یطفحم","ناکین"]},
+  {id:73,t:"مقلوب نامعنادار؟ (۷۳)",o:["رایرهش","نباکنت","لبیدرا","هاشنامرک"]},
+  {id:74,t:"تعداد مثلث سفید؟",o:["۱۶","۱۷","۱۸","۱۹"]},
+  {id:75,t:"تعداد مثلث سفید؟",o:["۱۶","۱۵","۱۷","۱۸"]},
+  {id:76,t:"تعداد مثلث سفید؟",o:["۴۰","۳۶","۳۲","۲۸"]},
+  {id:77,t:"تعداد مثلث سفید؟",o:["۱۲","۱۴","۸","۱۰"]},
+  {id:78,t:"کدام مسیر؟",o:["۱","۲","۳","۴"]},
+  {id:79,t:"کدام مسیر؟",o:["۱","۲","۳","۴"]},
+  {id:80,t:"کدام مسیر؟",o:["۱","۲","۳","۴"]},
+  {id:81,t:"کدام مسیر؟",o:["۱","۲","۳","۴"]},
+  {id:82,t:"کدام مسیر؟",o:["۱","۲","۳","۴"]},
+  {id:83,t:"کلمه بی‌ارتباط؟",o:["مزه","بیم","میوه","پربدن"]},
+  {id:84,t:"کلمه بی‌ارتباط؟",o:["لبنیات","پیاز","مرد","مداد"]},
+  {id:85,t:"کلمه بی‌ارتباط؟",o:["ماشین","آجیل","مانند","جنگل"]},
+  {id:86,t:"کلمه بی‌ارتباط؟",o:["عقب","هدف","شعر","نوشتن"]},
+  {id:87,t:"تعداد مثلث سیاه؟",o:["۱۷","۱۸","۱۹","۲۰"]},
+  {id:88,t:"اختلاف تعداد؟",o:["۱","۲","۳","۴"]},
+  {id:89,t:"شکل پرتکرار؟",o:["هاشورخورده","سفید","نصف سیاه","تمام سیاه"]},
+  {id:90,t:"چند بار کنار هم؟",o:["۵","۷","۸","۹"]},
+  {id:91,t:"کدام ستون؟",o:["۴و۶","۱و۵","۳و۵","۴و۶و۱۰"]},
+  {id:92,t:"مجموع ستون سوم؟",o:["۱۰۸","۱۱۴","۱۱۲","۱۱۰"]},
+  {id:93,t:"حاصل‌ضرب؟",o:["۴۹۴","۹۵۲","۶۷۶","۵۷۲"]},
+  {id:94,t:"میانگین ستون ششم؟",o:["۲۷","۲۸","۲۶","۲۹"]},
+  {id:95,t:"مضرب ۵؟",o:["۲","۱","۳","۴"]},
+  {id:96,t:"مجموع ارقام برابر؟",o:["گزینه۱","گزینه۲","گزینه۳","گزینه۴"]},
+  {id:97,t:"مجموع ارقام برابر؟",o:["گزینه۱","گزینه۲","گزینه۳","گزینه۴"]},
+  {id:98,t:"مجموع ارقام برابر؟",o:["گزینه۱","گزینه۲","گزینه۳","گزینه۴"]},
+  {id:99,t:"مجموع ارقام برابر؟",o:["گزینه۱","گزینه۲","گزینه۳","گزینه۴"]},
+  {id:100,t:"مجموع ارقام برابر؟",o:["گزینه۱","گزینه۲","گزینه۳","گزینه۴"]}
+];
+```
+
+---
+
+
